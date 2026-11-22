@@ -18,6 +18,8 @@ local ORB_IMAGE = "rbxassetid://125797550774730"
 local MINECRAFT_URL = "https://pastebin.com/raw/Cb9ExUkB"
 local BLACK_TEXTURE_URL = "https://pastebin.com/raw/xWZRF6Py"
 local STRETCH_URL = "https://rawscripts.net/raw/Universal-Script-Stretched-Resolution-4:3-rest-aspect-ratio-226525"
+local SETTINGS_FPS_URL = "https://pastefy.app/0dNZT6Hs/raw"
+local SETTINGS_BLACK_TEXTURE_URL = "https://scriptblox.com/raw/Universal-Script-dark-texture-186319"
 local SAVE_FILE = "PenguinMod_MusicSaves.json"
 local PRESET_FILE = "PenguinMod_Presets.json"
 local CLICK_SOUND = "rbxassetid://6895079853"
@@ -126,7 +128,7 @@ do
     loadingSubtitle.Size = UDim2.new(1, -40, 0, 30)
     loadingSubtitle.Position = UDim2.new(0, 20, 0.5, 40)
     loadingSubtitle.BackgroundTransparency = 1
-    loadingSubtitle.Text = "敵克製作 v2.5版本"
+    loadingSubtitle.Text = "敵克製作 v3.0版本"
     loadingSubtitle.TextColor3 = Color3.fromRGB(180, 180, 200)
     loadingSubtitle.TextSize = 20
     loadingSubtitle.Font = Enum.Font.Gotham
@@ -537,7 +539,7 @@ end
 local skyMenu
 local applySkyPresetFn, restoreOriginalSkyFn, currentSkyPresetName
 do
-    skyMenu = createMenu(320, 380, 560)
+    skyMenu = createMenu(320, 380, 620)
     local skyScroll = skyMenu:FindFirstChild("Scroll")
     createTitle(skyScroll, "天空")
 
@@ -586,7 +588,8 @@ do
                 Ft = "rbxassetid://91657063214797",    -- 前
                 Bk = "rbxassetid://119987361797380"    -- 後
             }
-        }
+        },
+        { name = "灰色天空", sameId = "rbxassetid://99983698549660" }
     }
 
     local SKY_NAME = "SkyTest_Current"
@@ -657,6 +660,21 @@ do
         table.clear(skyGuardConnections)
     end
 
+    local function skyMatchesPreset(sky, preset)
+        if not sky or not sky:IsA("Sky") or not preset then return false end
+        if preset.sameId then
+            return sky.SkyboxBk == preset.sameId and sky.SkyboxDn == preset.sameId
+                and sky.SkyboxFt == preset.sameId and sky.SkyboxLf == preset.sameId
+                and sky.SkyboxRt == preset.sameId and sky.SkyboxUp == preset.sameId
+        end
+        if preset.faces then
+            return sky.SkyboxBk == preset.faces.Bk and sky.SkyboxDn == preset.faces.Dn
+                and sky.SkyboxFt == preset.faces.Ft and sky.SkyboxLf == preset.faces.Lf
+                and sky.SkyboxRt == preset.faces.Rt and sky.SkyboxUp == preset.faces.Up
+        end
+        return false
+    end
+
     local function startSkyGuard()
         disconnectGuard()
         table.insert(skyGuardConnections, Lighting.ChildAdded:Connect(function(child)
@@ -686,6 +704,20 @@ do
                         if currentSkyPresetName then doApplySky(p) end
                     end)
                 end
+            end
+        end))
+
+        -- 地圖載入或遊戲內傳送時，遊戲可能會改掉既有 Sky 的六面圖片。
+        -- 每 0.5 秒檢查一次；只在內容不符時重新套用，避免持續重建物件。
+        local lastSkyCheck = 0
+        table.insert(skyGuardConnections, RunService.Heartbeat:Connect(function()
+            if isReapplying or not currentSkyPresetName then return end
+            if os.clock() - lastSkyCheck < 0.5 then return end
+            lastSkyCheck = os.clock()
+            local p = findPresetByName(currentSkyPresetName)
+            local sky = Lighting:FindFirstChild(SKY_NAME)
+            if p and not skyMatchesPreset(sky, p) then
+                doApplySky(p)
             end
         end))
     end
@@ -1928,13 +1960,11 @@ do
         fpsEnabled = true
         fpsButton.Text = "增加FPS：已開啟"
         pcall(function()
-            for _, obj in ipairs(workspace:GetDescendants()) do
-                if obj:IsA("BasePart") and not obj:IsDescendantOf(gui) then
-                    obj.Material = Enum.Material.SmoothPlastic
-                    obj.Reflectance = 0
-                    obj.CastShadow = false
-                end
-            end
+            if not loadstring then error("不支援 loadstring") end
+            local source = game:HttpGet(SETTINGS_FPS_URL)
+            local fn = loadstring(source)
+            if not fn then error("增加FPS腳本無法編譯") end
+            fn()
         end)
         showToast("增加FPS已載入")
     end)
@@ -1956,7 +1986,7 @@ do
         blackTextureButton.Text = "黑色紋理：已載入"
         pcall(function()
             if not loadstring then error("不支援 loadstring") end
-            local source = game:HttpGet(BLACK_TEXTURE_URL)
+            local source = game:HttpGet(SETTINGS_BLACK_TEXTURE_URL)
             local fn = loadstring(source)
             if fn then fn() end
         end)
@@ -2276,7 +2306,8 @@ local function applySnapshot(data)
             { name = "Spongebob", sameId = "rbxassetid://92663158118274" },
             { name = "Matrix", sameId = "rbxassetid://191546360" },
             { name = "和栗薰子", faces = { Bk = "rbxassetid://83177945461088", Dn = "rbxassetid://115812201688294", Ft = "rbxassetid://107707952902864", Lf = "rbxassetid://73765120213551", Rt = "rbxassetid://74335932931472", Up = "rbxassetid://132711967550566" } },
-            { name = "艾莉同學", faces = { Bk = "rbxassetid://119987361797380", Dn = "rbxassetid://99684349920858", Ft = "rbxassetid://91657063214797", Lf = "rbxassetid://95046210650708", Rt = "rbxassetid://117227067044100", Up = "rbxassetid://95118435793328" } }
+            { name = "艾莉同學", faces = { Bk = "rbxassetid://119987361797380", Dn = "rbxassetid://99684349920858", Ft = "rbxassetid://91657063214797", Lf = "rbxassetid://95046210650708", Rt = "rbxassetid://117227067044100", Up = "rbxassetid://95118435793328" } },
+            { name = "灰色天空", sameId = "rbxassetid://99983698549660" }
         }
         for _, p in ipairs(skyPresets) do
             if p.name == data.skyName then
