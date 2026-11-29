@@ -2684,32 +2684,33 @@ do
         return not result or result.Instance:IsDescendantOf(part.Parent)
     end
 
+    local function checkAimCandidate(model, myChar, myPos, screenCenter, camera)
+        if not model:IsA("Model") or model == myChar then return nil end
+        local hum = model:FindFirstChildOfClass("Humanoid")
+        local part = model:FindFirstChild(targetPartName)
+        if not hum or hum.Health <= 0 or not part then return nil end
+        if (myPos - part.Position).Magnitude > maxDistance then return nil end
+        local screenPos, onScreen = camera:WorldToViewportPoint(part.Position)
+        if not onScreen then return nil end
+        local distToCenter = (Vector2.new(screenPos.X, screenPos.Y) - screenCenter).Magnitude
+        if distToCenter >= fovRadius or not isAimVisible(part) then return nil end
+        return part, distToCenter
+    end
+
     local function getClosestAimTarget()
         local camera = workspace.CurrentCamera
         local myChar = Player.Character
-        if not camera or not myChar or not myChar:FindFirstChild("HumanoidRootPart") then return nil end
+        local root = myChar and myChar:FindFirstChild("HumanoidRootPart")
+        if not camera or not root then return nil end
         local closestDist = math.huge
         local target = nil
-        local myPos = myChar.HumanoidRootPart.Position
+        local myPos = root.Position
         local screenCenter = camera.ViewportSize / 2
         for _, model in ipairs(workspace:GetChildren()) do
-            if model:IsA("Model") and model ~= myChar then
-                local hum = model:FindFirstChildOfClass("Humanoid")
-                local part = model:FindFirstChild(targetPartName)
-                if hum and hum.Health > 0 and part then
-                    local distToPlayer = (myPos - part.Position).Magnitude
-                    if distToPlayer <= maxDistance then
-                        local screenPos, onScreen = camera:WorldToViewportPoint(part.Position)
-                        if onScreen then
-                            local screenVec = Vector2.new(screenPos.X, screenPos.Y)
-                            local distToCenter = (screenVec - screenCenter).Magnitude
-                            if distToCenter < fovRadius and distToCenter < closestDist and isAimVisible(part) then
-                                closestDist = distToCenter
-                                target = part
-                            end
-                        end
-                    end
-                end
+            local part, distToCenter = checkAimCandidate(model, myChar, myPos, screenCenter, camera)
+            if part and distToCenter < closestDist then
+                closestDist = distToCenter
+                target = part
             end
         end
         return target
