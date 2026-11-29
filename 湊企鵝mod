@@ -2445,7 +2445,7 @@ end
 local aiAimMenu
 local aiAimPageButton = createBtn(mainScroll, 730, "AI輔助瞄準", Color3.fromRGB(145, 70, 70), 38)
 
-do
+local function setupAIAim()
     aiAimMenu = createMenu(320, 460, 520)
     local aimScroll = aiAimMenu:FindFirstChild("Scroll")
     createTitle(aimScroll, "AI輔助瞄準")
@@ -2467,25 +2467,25 @@ do
     local hardAimBtn = makeAimButton(136, "強制角色轉向：開啟", Color3.fromRGB(50, 170, 90), 36)
     local wallBtn = makeAimButton(178, "穿牆檢測：開啟", Color3.fromRGB(50, 140, 80), 36)
 
-    local fovCircle = Instance.new("Frame")
-    fovCircle.AnchorPoint = Vector2.new(0.5, 0.5)
-    fovCircle.Position = UDim2.new(0.5, 0, 0.5, 0)
-    fovCircle.BackgroundTransparency = 1
-    fovCircle.BorderSizePixel = 0
-    fovCircle.ZIndex = 1300
-    fovCircle.Parent = gui
+    local aiFovCircle = Instance.new("Frame")
+    aiFovCircle.AnchorPoint = Vector2.new(0.5, 0.5)
+    aiFovCircle.Position = UDim2.new(0.5, 0, 0.5, 0)
+    aiFovCircle.BackgroundTransparency = 1
+    aiFovCircle.BorderSizePixel = 0
+    aiFovCircle.ZIndex = 1300
+    aiFovCircle.Parent = gui
     local fovCorner = Instance.new("UICorner")
     fovCorner.CornerRadius = UDim.new(1, 0)
-    fovCorner.Parent = fovCircle
+    fovCorner.Parent = aiFovCircle
     local fovStroke = Instance.new("UIStroke")
     fovStroke.Color = Color3.fromRGB(255, 80, 80)
     fovStroke.Thickness = 1.5
     fovStroke.Transparency = 1
-    fovStroke.Parent = fovCircle
+    fovStroke.Parent = aiFovCircle
 
     local circleVisible = false
     local function updateFOVCircle()
-        fovCircle.Size = UDim2.fromOffset(fovRadius * 2, fovRadius * 2)
+        aiFovCircle.Size = UDim2.fromOffset(fovRadius * 2, fovRadius * 2)
     end
     updateFOVCircle()
 
@@ -2740,6 +2740,7 @@ do
     aimDone.Activated:Connect(function() closeAllMenus(); main.Visible = true end)
     aiAimPageButton.Activated:Connect(function() closeAllMenus(); aiAimMenu.Visible = true end)
 end
+setupAIAim()
 
 local menuSettingsMenu
 do
