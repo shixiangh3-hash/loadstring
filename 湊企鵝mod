@@ -84,6 +84,8 @@ local function applyMenuBackground(key)
             if image then
                 image.Image = info.image or ""
                 image.Visible = info.image ~= nil
+                -- ImageLabel 不一定會跟 CanvasGroup 同步，因此另外套用圖片透明度。
+                image.ImageTransparency = 1 - math.clamp(tonumber(menuSettings.opacity) or 1, 0.15, 1.0)
             end
         end
     end
@@ -95,6 +97,8 @@ local function applyMenuTransparency()
     for _, frame in ipairs(menuFrames) do
         if frame and frame.Parent and frame:IsA("CanvasGroup") then
             frame.GroupTransparency = 1 - opacity
+            local image = frame:FindFirstChild("MenuBackgroundImage")
+            if image then image.ImageTransparency = 1 - opacity end
         end
     end
 end
@@ -106,6 +110,10 @@ local function applyMenuScale()
         if frame and frame.Parent then
             local baseW = frame:GetAttribute("MenuBaseWidth") or 320
             local baseH = frame:GetAttribute("MenuBaseHeight") or 380
+            local image = frame:FindFirstChild("MenuBackgroundImage")
+            if image then
+                image.ImageTransparency = 1 - math.clamp(tonumber(menuSettings.opacity) or 1, 0.15, 1.0)
+            end
             local uiScale = frame:FindFirstChild("MenuUIScale")
             if uiScale then uiScale.Scale = scale end
             frame.Position = UDim2.new(0.5, -(baseW * scale) / 2, 0.5, -(baseH * scale) / 2)
@@ -345,7 +353,7 @@ end
 local main, mainScroll, statusLabel, toggleButton, timeButton, weatherButton
 local crosshairPageButton, settingPageButton, skyPageButton, killSoundPageButton, perfPageButton, otherPageButton, musicPageButton, restoreButton, hardFpsButton, fullSkinButton
 do
-    main = createMenu(320, 380, 1500)
+    main = createMenu(320, 380, 1550)
     mainScroll = main:FindFirstChild("Scroll")
     createTitle(mainScroll, "湊企鵝mod")
     statusLabel = Instance.new("TextLabel")
@@ -2434,9 +2442,307 @@ local function applySnapshot(data)
     if data.fpsCounter and not fpsCounterEnabled then fpsCounterToggleFn(true) end
 end
 
+local aiAimMenu
+local aiAimPageButton = createBtn(mainScroll, 730, "AI輔助瞄準", Color3.fromRGB(145, 70, 70), 38)
+
+do
+    aiAimMenu = createMenu(320, 460, 520)
+    local aimScroll = aiAimMenu:FindFirstChild("Scroll")
+    createTitle(aimScroll, "AI輔助瞄準")
+
+    local aimbotEnabled = false
+    local targetPartName = "Head"
+    local smoothness = 0.15
+    local fovRadius = 150
+    local wallCheckEnabled = true
+    local maxDistance = 300
+    local hardAimEnabled = true
+
+    local function makeAimButton(y, text, color, height)
+        return createBtn(aimScroll, y, text, color, height or 36)
+    end
+
+    local toggleBtn = makeAimButton(52, "自瞄：關閉", Color3.fromRGB(200, 50, 50), 36)
+    local circleBtn = makeAimButton(94, "顯示 FOV 圓圈：關閉", Color3.fromRGB(200, 50, 50), 36)
+    local hardAimBtn = makeAimButton(136, "強制角色轉向：開啟", Color3.fromRGB(50, 170, 90), 36)
+    local wallBtn = makeAimButton(178, "穿牆檢測：開啟", Color3.fromRGB(50, 140, 80), 36)
+
+    local fovCircle = Instance.new("Frame")
+    fovCircle.AnchorPoint = Vector2.new(0.5, 0.5)
+    fovCircle.Position = UDim2.new(0.5, 0, 0.5, 0)
+    fovCircle.BackgroundTransparency = 1
+    fovCircle.BorderSizePixel = 0
+    fovCircle.ZIndex = 1300
+    fovCircle.Parent = gui
+    local fovCorner = Instance.new("UICorner")
+    fovCorner.CornerRadius = UDim.new(1, 0)
+    fovCorner.Parent = fovCircle
+    local fovStroke = Instance.new("UIStroke")
+    fovStroke.Color = Color3.fromRGB(255, 80, 80)
+    fovStroke.Thickness = 1.5
+    fovStroke.Transparency = 1
+    fovStroke.Parent = fovCircle
+
+    local circleVisible = false
+    local function updateFOVCircle()
+        fovCircle.Size = UDim2.fromOffset(fovRadius * 2, fovRadius * 2)
+    end
+    updateFOVCircle()
+
+    local partLabel = Instance.new("TextLabel")
+    partLabel.Size = UDim2.new(1, -30, 0, 20)
+    partLabel.Position = UDim2.fromOffset(15, 220)
+    partLabel.BackgroundTransparency = 1
+    partLabel.Text = "瞄準部位："
+    partLabel.TextColor3 = Color3.fromRGB(200, 210, 225)
+    partLabel.TextSize = 14
+    partLabel.Font = Enum.Font.GothamBold
+    partLabel.TextXAlignment = Enum.TextXAlignment.Left
+    partLabel.ZIndex = 1100
+    partLabel.Parent = aimScroll
+
+    local partButtons = {}
+    local function createPartButton(text, x, partName)
+        local btn = Instance.new("TextButton")
+        btn.Size = UDim2.fromOffset(88, 30)
+        btn.Position = UDim2.fromOffset(15 + x, 246)
+        btn.BackgroundColor3 = Color3.fromRGB(60, 60, 70)
+        btn.Text = text
+        btn.TextColor3 = Color3.fromRGB(200, 200, 200)
+        btn.TextSize = 13
+        btn.Font = Enum.Font.GothamBold
+        btn.ZIndex = 1100
+        btn.Parent = aimScroll
+        local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0, 7); c.Parent = btn
+        partButtons[partName] = btn
+        btn.Activated:Connect(function()
+            targetPartName = partName
+            for _, other in pairs(partButtons) do
+                other.BackgroundColor3 = Color3.fromRGB(60, 60, 70)
+                other.TextColor3 = Color3.fromRGB(200, 200, 200)
+            end
+            btn.BackgroundColor3 = Color3.fromRGB(80, 120, 200)
+            btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+        end)
+    end
+    createPartButton("頭部", 0, "Head")
+    createPartButton("身體", 96, "HumanoidRootPart")
+    createPartButton("腳部", 192, "LeftFoot")
+    partButtons.Head.BackgroundColor3 = Color3.fromRGB(80, 120, 200)
+    partButtons.Head.TextColor3 = Color3.fromRGB(255, 255, 255)
+
+    local smoothLabel = Instance.new("TextLabel")
+    smoothLabel.Size = UDim2.new(1, -30, 0, 20)
+    smoothLabel.Position = UDim2.fromOffset(15, 286)
+    smoothLabel.BackgroundTransparency = 1
+    smoothLabel.Text = "平滑度：0.15"
+    smoothLabel.TextColor3 = Color3.fromRGB(200, 210, 225)
+    smoothLabel.TextSize = 14
+    smoothLabel.Font = Enum.Font.GothamBold
+    smoothLabel.TextXAlignment = Enum.TextXAlignment.Left
+    smoothLabel.ZIndex = 1100
+    smoothLabel.Parent = aimScroll
+
+    local smoothTrack = Instance.new("TextButton")
+    smoothTrack.Size = UDim2.new(1, -40, 0, 8)
+    smoothTrack.Position = UDim2.fromOffset(20, 316)
+    smoothTrack.BackgroundColor3 = Color3.fromRGB(80, 90, 110)
+    smoothTrack.Text = ""
+    smoothTrack.AutoButtonColor = false
+    smoothTrack.Active = true
+    smoothTrack.ZIndex = 1100
+    smoothTrack.Parent = aimScroll
+    local smoothTrackCorner = Instance.new("UICorner"); smoothTrackCorner.CornerRadius = UDim.new(0, 5); smoothTrackCorner.Parent = smoothTrack
+    local smoothKnob = Instance.new("TextButton")
+    smoothKnob.Size = UDim2.fromOffset(20, 20)
+    smoothKnob.Position = UDim2.new(smoothness, -10, 0.5, -10)
+    smoothKnob.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    smoothKnob.Text = ""
+    smoothKnob.ZIndex = 1200
+    smoothKnob.Parent = smoothTrack
+    local smoothKnobCorner = Instance.new("UICorner"); smoothKnobCorner.CornerRadius = UDim.new(0, 12); smoothKnobCorner.Parent = smoothKnob
+
+    local fovLabel = Instance.new("TextLabel")
+    fovLabel.Size = UDim2.new(1, -30, 0, 20)
+    fovLabel.Position = UDim2.fromOffset(15, 348)
+    fovLabel.BackgroundTransparency = 1
+    fovLabel.Text = "FOV 圓圈：150"
+    fovLabel.TextColor3 = Color3.fromRGB(200, 210, 225)
+    fovLabel.TextSize = 14
+    fovLabel.Font = Enum.Font.GothamBold
+    fovLabel.TextXAlignment = Enum.TextXAlignment.Left
+    fovLabel.ZIndex = 1100
+    fovLabel.Parent = aimScroll
+
+    local fovTrack = Instance.new("TextButton")
+    fovTrack.Size = UDim2.new(1, -40, 0, 8)
+    fovTrack.Position = UDim2.fromOffset(20, 378)
+    fovTrack.BackgroundColor3 = Color3.fromRGB(80, 90, 110)
+    fovTrack.Text = ""
+    fovTrack.AutoButtonColor = false
+    fovTrack.Active = true
+    fovTrack.ZIndex = 1100
+    fovTrack.Parent = aimScroll
+    local fovTrackCorner = Instance.new("UICorner"); fovTrackCorner.CornerRadius = UDim.new(0, 5); fovTrackCorner.Parent = fovTrack
+    local fovKnob = Instance.new("TextButton")
+    fovKnob.Size = UDim2.fromOffset(20, 20)
+    fovKnob.Position = UDim2.new(fovRadius / 400, -10, 0.5, -10)
+    fovKnob.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    fovKnob.Text = ""
+    fovKnob.ZIndex = 1200
+    fovKnob.Parent = fovTrack
+    local fovKnobCorner = Instance.new("UICorner"); fovKnobCorner.CornerRadius = UDim.new(0, 12); fovKnobCorner.Parent = fovKnob
+
+    local function setupAimSlider(track, knob, callback)
+        local dragging = false
+        local function update(input)
+            local width = math.max(track.AbsoluteSize.X, 1)
+            local x = input.Position.X - track.AbsolutePosition.X
+            local ratio = math.clamp(x / width, 0.01, 1)
+            knob.Position = UDim2.new(ratio, -10, 0.5, -10)
+            callback(ratio)
+        end
+        track.InputBegan:Connect(function(input)
+            if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+                dragging = true
+                update(input)
+            end
+        end)
+        knob.InputBegan:Connect(function(input)
+            if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then dragging = true end
+        end)
+        track.InputChanged:Connect(function(input)
+            if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then update(input) end
+        end)
+        knob.InputChanged:Connect(function(input)
+            if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then update(input) end
+        end)
+        UIS.InputChanged:Connect(function(input)
+            if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then update(input) end
+        end)
+        UIS.InputEnded:Connect(function(input)
+            if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then dragging = false end
+        end)
+    end
+    setupAimSlider(smoothTrack, smoothKnob, function(ratio)
+        smoothness = ratio
+        smoothLabel.Text = string.format("平滑度：%.2f", ratio)
+    end)
+    setupAimSlider(fovTrack, fovKnob, function(ratio)
+        fovRadius = math.floor(ratio * 400)
+        fovLabel.Text = "FOV 圓圈：" .. fovRadius
+        updateFOVCircle()
+    end)
+
+    toggleBtn.Activated:Connect(function()
+        aimbotEnabled = not aimbotEnabled
+        if aimbotEnabled then
+            toggleBtn.Text = "自瞄：開啟"
+            toggleBtn.BackgroundColor3 = Color3.fromRGB(50, 200, 100)
+            if circleVisible then fovStroke.Transparency = 0.3 end
+        else
+            toggleBtn.Text = "自瞄：關閉"
+            toggleBtn.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+            fovStroke.Transparency = 1
+        end
+    end)
+    circleBtn.Activated:Connect(function()
+        circleVisible = not circleVisible
+        if circleVisible then
+            circleBtn.Text = "顯示 FOV 圓圈：開啟"
+            circleBtn.BackgroundColor3 = Color3.fromRGB(50, 200, 100)
+            if aimbotEnabled then fovStroke.Transparency = 0.3 end
+        else
+            circleBtn.Text = "顯示 FOV 圓圈：關閉"
+            circleBtn.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+            fovStroke.Transparency = 1
+        end
+    end)
+    hardAimBtn.Activated:Connect(function()
+        hardAimEnabled = not hardAimEnabled
+        hardAimBtn.Text = hardAimEnabled and "強制角色轉向：開啟" or "強制角色轉向：關閉"
+        hardAimBtn.BackgroundColor3 = hardAimEnabled and Color3.fromRGB(50, 200, 100) or Color3.fromRGB(200, 50, 50)
+    end)
+    wallBtn.Activated:Connect(function()
+        wallCheckEnabled = not wallCheckEnabled
+        wallBtn.Text = wallCheckEnabled and "穿牆檢測：開啟" or "穿牆檢測：關閉"
+        wallBtn.BackgroundColor3 = wallCheckEnabled and Color3.fromRGB(50, 150, 80) or Color3.fromRGB(200, 50, 50)
+    end)
+
+    local function isAimVisible(part)
+        if not wallCheckEnabled then return true end
+        local myChar = Player.Character
+        local camera = workspace.CurrentCamera
+        if not myChar or not camera then return false end
+        local rayOrigin = camera.CFrame.Position
+        local delta = part.Position - rayOrigin
+        if delta.Magnitude <= 0 then return true end
+        local rayParams = RaycastParams.new()
+        rayParams.FilterDescendantsInstances = {myChar, gui}
+        rayParams.FilterType = Enum.RaycastFilterType.Exclude
+        local result = workspace:Raycast(rayOrigin, delta, rayParams)
+        return not result or result.Instance:IsDescendantOf(part.Parent)
+    end
+
+    local function getClosestAimTarget()
+        local camera = workspace.CurrentCamera
+        local myChar = Player.Character
+        if not camera or not myChar or not myChar:FindFirstChild("HumanoidRootPart") then return nil end
+        local closestDist = math.huge
+        local target = nil
+        local myPos = myChar.HumanoidRootPart.Position
+        local screenCenter = camera.ViewportSize / 2
+        for _, model in ipairs(workspace:GetChildren()) do
+            if model:IsA("Model") and model ~= myChar then
+                local hum = model:FindFirstChildOfClass("Humanoid")
+                local part = model:FindFirstChild(targetPartName)
+                if hum and hum.Health > 0 and part then
+                    local distToPlayer = (myPos - part.Position).Magnitude
+                    if distToPlayer <= maxDistance then
+                        local screenPos, onScreen = camera:WorldToViewportPoint(part.Position)
+                        if onScreen then
+                            local screenVec = Vector2.new(screenPos.X, screenPos.Y)
+                            local distToCenter = (screenVec - screenCenter).Magnitude
+                            if distToCenter < fovRadius and distToCenter < closestDist and isAimVisible(part) then
+                                closestDist = distToCenter
+                                target = part
+                            end
+                        end
+                    end
+                end
+            end
+        end
+        return target
+    end
+
+    RunService.RenderStepped:Connect(function()
+        if not aimbotEnabled then return end
+        local target = getClosestAimTarget()
+        if target then
+            local camera = workspace.CurrentCamera
+            if camera then
+                local targetCFrame = CFrame.new(camera.CFrame.Position, target.Position)
+                camera.CFrame = camera.CFrame:Lerp(targetCFrame, smoothness)
+            end
+            if hardAimEnabled then
+                local myChar = Player.Character
+                local root = myChar and myChar:FindFirstChild("HumanoidRootPart")
+                if root then
+                    local charTargetCFrame = CFrame.new(root.Position, target.Position)
+                    root.CFrame = root.CFrame:Lerp(charTargetCFrame, math.clamp(smoothness * 2, 0.1, 1))
+                end
+            end
+        end
+    end)
+
+    local aimDone = createBtn(aimScroll, 430, "完成", Color3.fromRGB(92, 65, 76), 38)
+    aimDone.Activated:Connect(function() closeAllMenus(); main.Visible = true end)
+    aiAimPageButton.Activated:Connect(function() closeAllMenus(); aiAimMenu.Visible = true end)
+end
+
 local menuSettingsMenu
 do
-    local menuSettingsButton = createBtn(mainScroll, 730, "選單設定", Color3.fromRGB(75, 95, 135), 38)
+    local menuSettingsButton = createBtn(mainScroll, 780, "選單設定", Color3.fromRGB(75, 95, 135), 38)
 
     menuSettingsMenu = createMenu(320, 380, 620)
     local menuSettingsScroll = menuSettingsMenu:FindFirstChild("Scroll")
@@ -2664,7 +2970,7 @@ do
 
     local saveSectionTitle = Instance.new("TextLabel")
     saveSectionTitle.Size = UDim2.new(1, -30, 0, 24)
-    saveSectionTitle.Position = UDim2.fromOffset(15, 900)
+    saveSectionTitle.Position = UDim2.fromOffset(15, 950)
     saveSectionTitle.BackgroundTransparency = 1
     saveSectionTitle.Text = "── 設定存檔 ──"
     saveSectionTitle.TextColor3 = Color3.fromRGB(200, 210, 230)
@@ -2675,7 +2981,7 @@ do
 
     local presetNameBox = Instance.new("TextBox")
     presetNameBox.Size = UDim2.new(1, -30, 0, 38)
-    presetNameBox.Position = UDim2.fromOffset(15, 928)
+    presetNameBox.Position = UDim2.fromOffset(15, 978)
     presetNameBox.BackgroundColor3 = Color3.fromRGB(40, 44, 58)
     presetNameBox.TextColor3 = Color3.fromRGB(240, 240, 240)
     presetNameBox.TextSize = 15
@@ -2687,13 +2993,13 @@ do
     presetNameBox.ClearTextOnFocus = false
     local pnbc = Instance.new("UICorner"); pnbc.CornerRadius = UDim.new(0, 10); pnbc.Parent = presetNameBox
 
-    local presetSaveBtn = createBtn(mainScroll, 974, "存檔", Color3.fromRGB(70, 120, 90), 38)
-    local presetViewBtn = createBtn(mainScroll, 1018, "查看存檔 ▼", Color3.fromRGB(70, 90, 130), 38)
+    local presetSaveBtn = createBtn(mainScroll, 1024, "存檔", Color3.fromRGB(70, 120, 90), 38)
+    local presetViewBtn = createBtn(mainScroll, 1068, "查看存檔 ▼", Color3.fromRGB(70, 90, 130), 38)
 
     presetSaveListFrame = Instance.new("Frame")
     presetSaveListFrame.Name = "PresetList"
     presetSaveListFrame.Size = UDim2.new(1, -30, 0, 200)
-    presetSaveListFrame.Position = UDim2.fromOffset(15, 1062)
+    presetSaveListFrame.Position = UDim2.fromOffset(15, 1112)
     presetSaveListFrame.BackgroundTransparency = 1
     presetSaveListFrame.Visible = false
     presetSaveListFrame.ZIndex = 1100
@@ -2861,7 +3167,7 @@ hardFpsButton.Activated:Connect(function()
 end)
 
 -- ==================== 收尾 ====================
-allMenus = { main, timeMenu, skyMenu, perfMenu, otherMenu, weatherMenu, crosshairMenu, settingMenu, musicMenu, killSoundMenu, menuSettingsMenu }
+allMenus = { main, timeMenu, skyMenu, perfMenu, otherMenu, weatherMenu, crosshairMenu, settingMenu, musicMenu, killSoundMenu, aiAimMenu, menuSettingsMenu }
 UIS.InputBegan:Connect(function(input, processed)
     if processed then return end
     if input.KeyCode.Name == (menuSettings.hotkey or "I") then
