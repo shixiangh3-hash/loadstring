@@ -32,7 +32,7 @@ local Terrain = workspace:FindFirstChildOfClass("Terrain")
 
 -- ==================== 選單外觀設定 ====================
 local menuFrames = {}
-local menuSettings = { background = "default", scale = 1.0 }
+local menuSettings = { background = "default", scale = 1.0, opacity = 1.0, hotkey = "I" }
 local menuBackgrounds = {
     default = { label = "預設（黑色）", image = nil },
     piupiupiu = { label = "piupiupiu", image = "rbxassetid://98850992927340" },
@@ -49,6 +49,12 @@ local function loadMenuSettings()
                 if type(data.scale) == "number" then
                     menuSettings.scale = math.clamp(data.scale, 0.7, 1.3)
                 end
+                if type(data.opacity) == "number" then
+                    menuSettings.opacity = math.clamp(data.opacity, 0.15, 1.0)
+                end
+                if type(data.hotkey) == "string" and #data.hotkey == 1 and data.hotkey:match("^[A-Z]$") then
+                    menuSettings.hotkey = data.hotkey
+                end
             end
         end
     end)
@@ -58,7 +64,9 @@ local function saveMenuSettings()
         if writefile then
             writefile(MENU_SETTINGS_FILE, game:GetService("HttpService"):JSONEncode({
                 background = menuSettings.background,
-                scale = menuSettings.scale
+                scale = menuSettings.scale,
+                opacity = menuSettings.opacity,
+                hotkey = menuSettings.hotkey
             }))
         end
     end)
@@ -77,6 +85,16 @@ local function applyMenuBackground(key)
                 image.Image = info.image or ""
                 image.Visible = info.image ~= nil
             end
+        end
+    end
+end
+
+local function applyMenuTransparency()
+    local opacity = math.clamp(tonumber(menuSettings.opacity) or 1, 0.15, 1.0)
+    menuSettings.opacity = opacity
+    for _, frame in ipairs(menuFrames) do
+        if frame and frame.Parent and frame:IsA("CanvasGroup") then
+            frame.GroupTransparency = 1 - opacity
         end
     end
 end
@@ -248,7 +266,7 @@ local function createBtn(parent, y, text, color, h)
     return b
 end
 local function createMenu(w, h, canvasH)
-    local f = Instance.new("Frame")
+    local f = Instance.new("CanvasGroup")
     f.Size = UDim2.fromOffset(w, h)
     f.Position = UDim2.new(0.5, -w/2, 0.5, -h/2)
     f.BackgroundColor3 = Color3.fromRGB(24, 27, 39)
@@ -284,6 +302,7 @@ local function createMenu(w, h, canvasH)
     scroll.ZIndex = 1050
     scroll.Parent = f
     applyMenuBackground(menuSettings.background)
+    applyMenuTransparency()
     applyMenuScale()
     return f
 end
@@ -2419,7 +2438,7 @@ local menuSettingsMenu
 do
     local menuSettingsButton = createBtn(mainScroll, 730, "選單設定", Color3.fromRGB(75, 95, 135), 38)
 
-    menuSettingsMenu = createMenu(320, 380, 510)
+    menuSettingsMenu = createMenu(320, 380, 620)
     local menuSettingsScroll = menuSettingsMenu:FindFirstChild("Scroll")
     createTitle(menuSettingsScroll, "選單設定")
 
@@ -2508,18 +2527,138 @@ do
             updateMenuSize(input)
         end
     end)
+    sizeTrack.InputChanged:Connect(function(input)
+        if sizeDragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+            updateMenuSize(input)
+        end
+    end)
+    sizeKnob.InputChanged:Connect(function(input)
+        if sizeDragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+            updateMenuSize(input)
+        end
+    end)
     UIS.InputEnded:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
             sizeDragging = false
         end
     end)
 
-    local menuSettingsSave = createBtn(menuSettingsScroll, 392, "儲存", Color3.fromRGB(70, 125, 90), 40)
+    local opacityLabel = Instance.new("TextLabel")
+    opacityLabel.Size = UDim2.new(1, -30, 0, 24)
+    opacityLabel.Position = UDim2.fromOffset(15, 380)
+    opacityLabel.BackgroundTransparency = 1
+    opacityLabel.TextColor3 = Color3.fromRGB(220, 230, 245)
+    opacityLabel.TextSize = 15
+    opacityLabel.Font = Enum.Font.GothamBold
+    opacityLabel.Text = string.format("選單透明度：%d%%", math.floor(menuSettings.opacity * 100 + 0.5))
+    opacityLabel.ZIndex = 1100
+    opacityLabel.Parent = menuSettingsScroll
+
+    local opacityTrack = Instance.new("TextButton")
+    opacityTrack.Size = UDim2.new(1, -40, 0, 8)
+    opacityTrack.Position = UDim2.fromOffset(20, 412)
+    opacityTrack.BackgroundColor3 = Color3.fromRGB(80, 90, 110)
+    opacityTrack.Text = ""
+    opacityTrack.AutoButtonColor = false
+    opacityTrack.Active = true
+    opacityTrack.ZIndex = 1100
+    opacityTrack.Parent = menuSettingsScroll
+    local opacityTrackCorner = Instance.new("UICorner"); opacityTrackCorner.CornerRadius = UDim.new(0, 5); opacityTrackCorner.Parent = opacityTrack
+
+    local opacityKnob = Instance.new("TextButton")
+    opacityKnob.Size = UDim2.fromOffset(24, 24)
+    opacityKnob.Position = UDim2.new((menuSettings.opacity - 0.15) / 0.85, -12, 0.5, -12)
+    opacityKnob.BackgroundColor3 = Color3.fromRGB(220, 200, 120)
+    opacityKnob.Text = ""
+    opacityKnob.ZIndex = 1200
+    opacityKnob.Parent = opacityTrack
+    local opacityKnobCorner = Instance.new("UICorner"); opacityKnobCorner.CornerRadius = UDim.new(0, 20); opacityKnobCorner.Parent = opacityKnob
+
+    local opacityDragging = false
+    local function updateMenuOpacity(input)
+        local width = math.max(opacityTrack.AbsoluteSize.X, 1)
+        local x = input.Position.X - opacityTrack.AbsolutePosition.X
+        local ratio = math.clamp(x / width, 0, 1)
+        menuSettings.opacity = 0.15 + ratio * 0.85
+        opacityKnob.Position = UDim2.new(ratio, -12, 0.5, -12)
+        opacityLabel.Text = string.format("選單透明度：%d%%", math.floor(menuSettings.opacity * 100 + 0.5))
+        applyMenuTransparency()
+    end
+    opacityTrack.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            opacityDragging = true
+            updateMenuOpacity(input)
+        end
+    end)
+    opacityKnob.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            opacityDragging = true
+        end
+    end)
+    UIS.InputChanged:Connect(function(input)
+        if opacityDragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+            updateMenuOpacity(input)
+        end
+    end)
+    opacityTrack.InputChanged:Connect(function(input)
+        if opacityDragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+            updateMenuOpacity(input)
+        end
+    end)
+    opacityKnob.InputChanged:Connect(function(input)
+        if opacityDragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+            updateMenuOpacity(input)
+        end
+    end)
+    UIS.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            opacityDragging = false
+        end
+    end)
+
+    local hotkeyLabel = Instance.new("TextLabel")
+    hotkeyLabel.Size = UDim2.new(1, -30, 0, 24)
+    hotkeyLabel.Position = UDim2.fromOffset(15, 445)
+    hotkeyLabel.BackgroundTransparency = 1
+    hotkeyLabel.Text = "開啟選單快捷鍵"
+    hotkeyLabel.TextColor3 = Color3.fromRGB(220, 230, 245)
+    hotkeyLabel.TextSize = 15
+    hotkeyLabel.Font = Enum.Font.GothamBold
+    hotkeyLabel.TextXAlignment = Enum.TextXAlignment.Left
+    hotkeyLabel.ZIndex = 1100
+    hotkeyLabel.Parent = menuSettingsScroll
+
+    local hotkeyBox = Instance.new("TextBox")
+    hotkeyBox.Size = UDim2.new(1, -30, 0, 38)
+    hotkeyBox.Position = UDim2.fromOffset(15, 474)
+    hotkeyBox.BackgroundColor3 = Color3.fromRGB(40, 44, 58)
+    hotkeyBox.TextColor3 = Color3.fromRGB(240, 240, 240)
+    hotkeyBox.PlaceholderText = "點擊後輸入一個按鍵，例如 K"
+    hotkeyBox.Text = menuSettings.hotkey
+    hotkeyBox.TextSize = 16
+    hotkeyBox.Font = Enum.Font.GothamBold
+    hotkeyBox.ClearTextOnFocus = false
+    hotkeyBox.ZIndex = 1100
+    hotkeyBox.Parent = menuSettingsScroll
+    local hotkeyCorner = Instance.new("UICorner"); hotkeyCorner.CornerRadius = UDim.new(0, 10); hotkeyCorner.Parent = hotkeyBox
+    hotkeyBox:GetPropertyChangedSignal("Text"):Connect(function()
+        local raw = hotkeyBox.Text or ""
+        if raw == "" then return end
+        local first = string.upper(string.sub(raw, 1, 1))
+        hotkeyBox.Text = first
+        if first:match("^[A-Z]$") then
+            menuSettings.hotkey = first
+            hotkeyBox:ReleaseFocus()
+            showToast("開啟選單快捷鍵已設為：" .. first)
+        end
+    end)
+
+    local menuSettingsSave = createBtn(menuSettingsScroll, 530, "儲存", Color3.fromRGB(70, 125, 90), 40)
     menuSettingsSave.Activated:Connect(function()
         saveMenuSettings()
         showToast("選單設定已儲存，下次載入會自動套用")
     end)
-    local menuSettingsDone = createBtn(menuSettingsScroll, 438, "完成", Color3.fromRGB(92, 65, 76), 38)
+    local menuSettingsDone = createBtn(menuSettingsScroll, 576, "完成", Color3.fromRGB(92, 65, 76), 38)
     menuSettingsDone.Activated:Connect(function() closeAllMenus(); main.Visible = true end)
     menuSettingsButton.Activated:Connect(function() closeAllMenus(); menuSettingsMenu.Visible = true end)
 
@@ -2725,7 +2864,7 @@ end)
 allMenus = { main, timeMenu, skyMenu, perfMenu, otherMenu, weatherMenu, crosshairMenu, settingMenu, musicMenu, killSoundMenu, menuSettingsMenu }
 UIS.InputBegan:Connect(function(input, processed)
     if processed then return end
-    if input.KeyCode == Enum.KeyCode.I then
+    if input.KeyCode.Name == (menuSettings.hotkey or "I") then
         local anyOpen = false
         for _, m in ipairs(allMenus) do if m and m.Visible then anyOpen = true; break end end
         if anyOpen then closeAllMenus() else main.Visible = true end
