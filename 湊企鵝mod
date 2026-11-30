@@ -351,7 +351,7 @@ end
 
 -- ==================== 主選單 (已將擊殺音效移至天空下方) ====================
 local main, mainScroll, statusLabel, toggleButton, timeButton, weatherButton
-local crosshairPageButton, settingPageButton, skyPageButton, killSoundPageButton, perfPageButton, otherPageButton, musicPageButton, restoreButton, hardFpsButton, fullSkinButton
+local crosshairPageButton, settingPageButton, skyPageButton, killSoundPageButton, perfPageButton, otherPageButton, musicPageButton, restoreButton, hardFpsButton, fullSkinButton, aiAimPageButton
 do
     main = createMenu(320, 380, 1500)
     mainScroll = main:FindFirstChild("Scroll")
@@ -380,6 +380,7 @@ do
     musicPageButton = createBtn(mainScroll, 585, "音樂", Color3.fromRGB(80, 100, 150))
     fullSkinButton = createBtn(mainScroll, 635, "湊企鵝全皮膚", Color3.fromRGB(125, 85, 145))
     restoreButton = createBtn(mainScroll, 685, "恢復具體畫面", Color3.fromRGB(92, 65, 76))
+    aiAimPageButton = createBtn(mainScroll, 730, "AI輔助瞄準", Color3.fromRGB(145, 70, 70), 38)
 end
 
 -- ==================== 全域狀態 ====================
@@ -2442,9 +2443,37 @@ local function applySnapshot(data)
     if data.fpsCounter and not fpsCounterEnabled then fpsCounterToggleFn(true) end
 end
 
+local aiAimMenu
+
+do
+    aiAimMenu = createMenu(320, 260, 300)
+    local aiScroll = aiAimMenu:FindFirstChild("Scroll")
+    createTitle(aiScroll, "AI輔助瞄準")
+    local info = Instance.new("TextLabel")
+    info.Size = UDim2.new(1, -30, 0, 80)
+    info.Position = UDim2.fromOffset(15, 70)
+    info.BackgroundTransparency = 1
+    info.Text = "AI輔助瞄準測試頁面\n目前只測試頁面開啟功能。"
+    info.TextColor3 = Color3.fromRGB(210, 215, 225)
+    info.TextSize = 15
+    info.Font = Enum.Font.GothamBold
+    info.TextWrapped = true
+    info.ZIndex = 1100
+    info.Parent = aiScroll
+    local aiDone = createBtn(aiScroll, 170, "完成", Color3.fromRGB(92, 65, 76), 38)
+    aiDone.Activated:Connect(function()
+        closeAllMenus()
+        main.Visible = true
+    end)
+    aiAimPageButton.Activated:Connect(function()
+        closeAllMenus()
+        aiAimMenu.Visible = true
+    end)
+end
+
 local menuSettingsMenu
 do
-    local menuSettingsButton = createBtn(mainScroll, 730, "選單設定", Color3.fromRGB(75, 95, 135), 38)
+    local menuSettingsButton = createBtn(mainScroll, 780, "選單設定", Color3.fromRGB(75, 95, 135), 38)
 
     menuSettingsMenu = createMenu(320, 380, 620)
     local menuSettingsScroll = menuSettingsMenu:FindFirstChild("Scroll")
@@ -2869,7 +2898,7 @@ hardFpsButton.Activated:Connect(function()
 end)
 
 -- ==================== 收尾 ====================
-allMenus = { main, timeMenu, skyMenu, perfMenu, otherMenu, weatherMenu, crosshairMenu, settingMenu, musicMenu, killSoundMenu, menuSettingsMenu }
+allMenus = { main, timeMenu, skyMenu, perfMenu, otherMenu, weatherMenu, crosshairMenu, settingMenu, musicMenu, killSoundMenu, aiAimMenu, menuSettingsMenu }
 UIS.InputBegan:Connect(function(input, processed)
     if processed then return end
     if input.KeyCode.Name == (menuSettings.hotkey or "I") then
