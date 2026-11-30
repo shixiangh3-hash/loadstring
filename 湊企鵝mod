@@ -2445,22 +2445,100 @@ end
 
 local aiAimMenu
 
-do
-    aiAimMenu = createMenu(320, 260, 300)
+local function setupAIAim()
+    aiAimMenu = createMenu(320, 360, 400)
     local aiScroll = aiAimMenu:FindFirstChild("Scroll")
     createTitle(aiScroll, "AI輔助瞄準")
-    local info = Instance.new("TextLabel")
-    info.Size = UDim2.new(1, -30, 0, 80)
-    info.Position = UDim2.fromOffset(15, 70)
-    info.BackgroundTransparency = 1
-    info.Text = "AI輔助瞄準測試頁面\n目前只測試頁面開啟功能。"
-    info.TextColor3 = Color3.fromRGB(210, 215, 225)
-    info.TextSize = 15
-    info.Font = Enum.Font.GothamBold
-    info.TextWrapped = true
-    info.ZIndex = 1100
-    info.Parent = aiScroll
-    local aiDone = createBtn(aiScroll, 170, "完成", Color3.fromRGB(92, 65, 76), 38)
+
+    local aimEnabled = false
+    local showFOV = false
+    local hardTurn = true
+    local fovRadius = 150
+
+    local toggleBtn = createBtn(aiScroll, 55, "自瞄：關閉", Color3.fromRGB(200, 50, 50), 38)
+    local fovBtn = createBtn(aiScroll, 100, "顯示 FOV 圓圈：關閉", Color3.fromRGB(200, 50, 50), 38)
+    local turnBtn = createBtn(aiScroll, 145, "強制角色轉向：開啟", Color3.fromRGB(50, 170, 90), 38)
+
+    local aiFovCircle = Instance.new("Frame")
+    aiFovCircle.AnchorPoint = Vector2.new(0.5, 0.5)
+    aiFovCircle.Position = UDim2.new(0.5, 0, 0.5, 0)
+    aiFovCircle.Size = UDim2.fromOffset(fovRadius * 2, fovRadius * 2)
+    aiFovCircle.BackgroundTransparency = 1
+    aiFovCircle.BorderSizePixel = 0
+    aiFovCircle.ZIndex = 1300
+    aiFovCircle.Parent = gui
+    local fovCorner = Instance.new("UICorner")
+    fovCorner.CornerRadius = UDim.new(1, 0)
+    fovCorner.Parent = aiFovCircle
+    local fovStroke = Instance.new("UIStroke")
+    fovStroke.Color = Color3.fromRGB(255, 80, 80)
+    fovStroke.Thickness = 1.5
+    fovStroke.Transparency = 1
+    fovStroke.Parent = aiFovCircle
+
+    local function updateFOV()
+        fovStroke.Transparency = showFOV and 0.25 or 1
+    end
+
+    local function getTarget()
+        local camera = workspace.CurrentCamera
+        local me = Player.Character
+        local root = me and me:FindFirstChild("HumanoidRootPart")
+        if not camera or not root then return nil end
+        local best, bestDistance = nil, fovRadius
+        local center = camera.ViewportSize / 2
+        for _, model in ipairs(workspace:GetChildren()) do
+            if model:IsA("Model") and model ~= me then
+                local hum = model:FindFirstChildOfClass("Humanoid")
+                local part = model:FindFirstChild("Head") or model:FindFirstChild("HumanoidRootPart")
+                if hum and hum.Health > 0 and part then
+                    local point, visible = camera:WorldToViewportPoint(part.Position)
+                    if visible then
+                        local distance = (Vector2.new(point.X, point.Y) - center).Magnitude
+                        if distance < bestDistance then
+                            best = part
+                            bestDistance = distance
+                        end
+                    end
+                end
+            end
+        end
+        return best
+    end
+
+    toggleBtn.Activated:Connect(function()
+        aimEnabled = not aimEnabled
+        toggleBtn.Text = aimEnabled and "自瞄：開啟" or "自瞄：關閉"
+        toggleBtn.BackgroundColor3 = aimEnabled and Color3.fromRGB(50, 200, 100) or Color3.fromRGB(200, 50, 50)
+    end)
+
+    fovBtn.Activated:Connect(function()
+        showFOV = not showFOV
+        fovBtn.Text = showFOV and "顯示 FOV 圓圈：開啟" or "顯示 FOV 圓圈：關閉"
+        fovBtn.BackgroundColor3 = showFOV and Color3.fromRGB(50, 200, 100) or Color3.fromRGB(200, 50, 50)
+        updateFOV()
+    end)
+
+    turnBtn.Activated:Connect(function()
+        hardTurn = not hardTurn
+        turnBtn.Text = hardTurn and "強制角色轉向：開啟" or "強制角色轉向：關閉"
+        turnBtn.BackgroundColor3 = hardTurn and Color3.fromRGB(50, 170, 90) or Color3.fromRGB(200, 50, 50)
+    end)
+
+    RunService.RenderStepped:Connect(function()
+        if not aimEnabled then return end
+        local target = getTarget()
+        local camera = workspace.CurrentCamera
+        if not target or not camera then return end
+        camera.CFrame = CFrame.new(camera.CFrame.Position, target.Position)
+        if hardTurn then
+            local me = Player.Character
+            local root = me and me:FindFirstChild("HumanoidRootPart")
+            if root then root.CFrame = CFrame.new(root.Position, target.Position) end
+        end
+    end)
+
+    local aiDone = createBtn(aiScroll, 205, "完成", Color3.fromRGB(92, 65, 76), 38)
     aiDone.Activated:Connect(function()
         closeAllMenus()
         main.Visible = true
@@ -2470,6 +2548,7 @@ do
         aiAimMenu.Visible = true
     end)
 end
+setupAIAim()
 
 local menuSettingsMenu
 do
