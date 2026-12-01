@@ -2111,11 +2111,11 @@ do
     end)
 end
 
--- ==================== 競爭者設置頁面（register-safe） ====================
-local competitorMenu
-do
+-- ==================== 競爭者設置頁面（top-level register-safe） ====================
+local function setupCompetitorPage()
     local competitorPageButton = createBtn(mainScroll, 820, "競爭者設置", Color3.fromRGB(125, 85, 70), 38)
-    competitorMenu = createMenu(320, 380, 430)
+    local competitorMenu = createMenu(320, 380, 430)
+    _G.PenguinCompetitorMenu = competitorMenu
     local competitorScroll = competitorMenu:FindFirstChild("Scroll")
     createTitle(competitorScroll, "競爭者設置")
     local function runCompetitorRemote(url, label, button)
@@ -2157,6 +2157,7 @@ do
     competitorDone.Activated:Connect(function() closeAllMenus(); main.Visible = true end)
     competitorPageButton.Activated:Connect(function() closeAllMenus(); competitorMenu.Visible = true end)
 end
+setupCompetitorPage()
 -- ==================== 音樂頁面 ====================
 local musicMenu
 local musicSound = nil
@@ -2748,8 +2749,7 @@ do
     presetSaveListFrame.ZIndex = 1100
     presetSaveListFrame.Parent = mainScroll
 
-    local refreshPresetList
-    local function addPresetRow(save, index, y)
+        local function addPresetRow(save, index, y)
         local row = Instance.new("Frame")
         row.Size = UDim2.new(1, 0, 0, 36)
         row.Position = UDim2.fromOffset(0, y)
@@ -2810,12 +2810,12 @@ do
             playClick()
             table.remove(presetSaves, index)
             savePresetData()
-            refreshPresetList()
+            _G.PenguinModRefreshPresetList()
             showToast("已刪除存檔：" .. save.name)
         end)
     end
 
-    refreshPresetList = function()
+    _G.PenguinModRefreshPresetList = function()
         for _, child in ipairs(presetSaveListFrame:GetChildren()) do
             if child:IsA("Frame") or child:IsA("TextLabel") then child:Destroy() end
         end
@@ -2853,7 +2853,7 @@ do
         end
         table.insert(presetSaves, {name = name, data = getCurrentSnapshot()})
         savePresetData()
-        refreshPresetList()
+        _G.PenguinModRefreshPresetList()
         presetNameBox.Text = ""
         showToast("已存檔：" .. name)
     end)
@@ -2865,7 +2865,7 @@ do
     end)
 
     loadPresetData()
-    refreshPresetList()
+    _G.PenguinModRefreshPresetList()
 end
 
 
@@ -3504,7 +3504,7 @@ end
 setupVisual()
 
 -- ==================== 收尾 ====================
-allMenus = { main, timeMenu, skyMenu, perfMenu, otherMenu, weatherMenu, crosshairMenu, settingMenu, musicMenu, killSoundMenu, aiAimMenu, visualMenu, competitorMenu, menuSettingsMenu }
+allMenus = { main, timeMenu, skyMenu, perfMenu, otherMenu, weatherMenu, crosshairMenu, settingMenu, musicMenu, killSoundMenu, aiAimMenu, visualMenu, _G.PenguinCompetitorMenu, menuSettingsMenu }
 UIS.InputBegan:Connect(function(input, processed)
     if processed then return end
     if input.KeyCode.Name == (menuSettings.hotkey or "I") then
