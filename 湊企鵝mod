@@ -2484,11 +2484,11 @@ local function applySnapshot(data)
     if data.visual and _G.PenguinModPageSettings.visual.apply then _G.PenguinModPageSettings.visual.apply(data.visual) end
 end
 
-local menuSettingsMenu
-do
+local function setupMenuSettingsPage()
     local menuSettingsButton = createBtn(mainScroll, 865, "選單設定", Color3.fromRGB(75, 95, 135), 38)
 
-    menuSettingsMenu = createMenu(320, 380, 620)
+    local menuSettingsMenu = createMenu(320, 380, 620)
+    _G.PenguinMenuSettingsMenu = menuSettingsMenu
     local menuSettingsScroll = menuSettingsMenu:FindFirstChild("Scroll")
     createTitle(menuSettingsScroll, "選單設定")
 
@@ -2867,8 +2867,7 @@ do
     loadPresetData()
     _G.PenguinModRefreshPresetList()
 end
-
-
+setupMenuSettingsPage()
 -- ==================== 湊企鵝全皮膚（按下主頁按鈕後執行遠端腳本） ====================
 fullSkinButton.Activated:Connect(function()
     if fullSkinButton:GetAttribute("Running") then
@@ -3504,7 +3503,7 @@ end
 setupVisual()
 
 -- ==================== 收尾 ====================
-allMenus = { main, timeMenu, skyMenu, perfMenu, otherMenu, weatherMenu, crosshairMenu, settingMenu, musicMenu, killSoundMenu, aiAimMenu, visualMenu, _G.PenguinCompetitorMenu, menuSettingsMenu }
+allMenus = { main, timeMenu, skyMenu, perfMenu, otherMenu, weatherMenu, crosshairMenu, settingMenu, musicMenu, killSoundMenu, aiAimMenu, visualMenu, _G.PenguinCompetitorMenu, _G.PenguinMenuSettingsMenu }
 UIS.InputBegan:Connect(function(input, processed)
     if processed then return end
     if input.KeyCode.Name == (menuSettings.hotkey or "I") then
