@@ -3154,7 +3154,6 @@ local function setupVisual()
 
     local espEnabled = false
     local borderEnabled = false
-    local skeletonEnabled = false
     local namesEnabled = false
     local healthEnabled = false
     local healthPosition = "Right"
@@ -3214,57 +3213,6 @@ local function setupVisual()
         espObjects[player] = nil
     end
 
-    local function addSkeleton(list, character)
-        local function part(names)
-            for _, name in ipairs(names) do
-                local found = character:FindFirstChild(name)
-                if found then return found end
-            end
-            return nil
-        end
-        local joints = {
-            {part({"Head"}), part({"UpperTorso", "Torso"})},
-            {part({"UpperTorso", "Torso"}), part({"LowerTorso"})},
-            {part({"UpperTorso", "Torso"}), part({"LeftUpperArm", "Left Arm"})},
-            {part({"LeftUpperArm", "Left Arm"}), part({"LeftLowerArm", "Left Arm"})},
-            {part({"UpperTorso", "Torso"}), part({"RightUpperArm", "Right Arm"})},
-            {part({"RightUpperArm", "Right Arm"}), part({"RightLowerArm", "Right Arm"})},
-            {part({"LowerTorso", "Torso"}), part({"LeftUpperLeg", "Left Leg"})},
-            {part({"LeftUpperLeg", "Left Leg"}), part({"LeftLowerLeg", "Left Leg"})},
-            {part({"LowerTorso", "Torso"}), part({"RightUpperLeg", "Right Leg"})},
-            {part({"RightUpperLeg", "Right Leg"}), part({"RightLowerLeg", "Right Leg"})}
-        }
-        local made = {}
-        for _, pair in ipairs(joints) do
-            local first, second = pair[1], pair[2]
-            if first and second and first ~= second then
-                local a0 = Instance.new("Attachment")
-                a0.Name = "PenguinESPSkeletonA"
-                a0.Position = Vector3.new(0, 0.25, 0)
-                a0.Parent = first
-                local a1 = Instance.new("Attachment")
-                a1.Name = "PenguinESPSkeletonB"
-                a1.Position = Vector3.new(0, -0.25, 0)
-                a1.Parent = second
-                local beam = Instance.new("Beam")
-                beam.Name = "PenguinESPSkeletonLine"
-                beam.Attachment0 = a0
-                beam.Attachment1 = a1
-                beam.Width0 = 0.08
-                beam.Width1 = 0.08
-                beam.FaceCamera = true
-                beam.LightEmission = 1
-                beam.Color = ColorSequence.new(espColor)
-                beam.Transparency = NumberSequence.new(0)
-                beam.Parent = character
-                table.insert(made, beam)
-                table.insert(made, a0)
-                table.insert(made, a1)
-            end
-        end
-        for _, object in ipairs(made) do table.insert(list, object) end
-    end
-
     local function createEsp(player)
         if player == Player then return end
         destroyEsp(player)
@@ -3288,10 +3236,6 @@ local function setupVisual()
             table.insert(objects, highlight)
         end
 
-        if skeletonEnabled then
-            addSkeleton(objects, character)
-        end
-
         if namesEnabled then
             local nameBillboard = Instance.new("BillboardGui")
             nameBillboard.Name = "PenguinESPName"
@@ -3306,8 +3250,8 @@ local function setupVisual()
             nameLabel.Size = UDim2.fromScale(1, 1)
             nameLabel.BackgroundTransparency = 1
             nameLabel.Text = player.Name
-            nameLabel.TextColor3 = espColor
-            nameLabel.TextStrokeTransparency = 0
+            nameLabel.TextColor3 = Color3.fromRGB(0, 0, 0)
+            nameLabel.TextStrokeTransparency = 1
             nameLabel.TextSize = 14
             nameLabel.Font = Enum.Font.GothamBold
             nameLabel.Parent = nameBillboard
@@ -3365,7 +3309,6 @@ local function setupVisual()
 
     makeSwitch(52, "開啟ESP", setEsp)
     makeSwitch(92, "開啟邊框", function(value) borderEnabled = value; if espEnabled then refreshAll() end end)
-    makeSwitch(132, "開啟骨架", function(value) skeletonEnabled = value; if espEnabled then refreshAll() end end)
     makeSwitch(172, "顯示ESP玩家名字", function(value) namesEnabled = value; if espEnabled then refreshAll() end end)
     makeSwitch(212, "顯示血量", function(value) healthEnabled = value; if espEnabled then refreshAll() end end)
 
@@ -3413,7 +3356,7 @@ local function setupVisual()
     colorTrack.Position = UDim2.fromOffset(20, 354)
     colorTrack.Text = ""
     colorTrack.AutoButtonColor = false
-    colorTrack.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+    colorTrack.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
     colorTrack.ZIndex = 1100
     colorTrack.Parent = visualScroll
     local colorGradient = Instance.new("UIGradient")
@@ -3426,6 +3369,7 @@ local function setupVisual()
         ColorSequenceKeypoint.new(0.83, Color3.fromRGB(180, 0, 255)),
         ColorSequenceKeypoint.new(1.00, Color3.fromRGB(255, 0, 0))
     })
+    colorGradient.Rotation = 0
     colorGradient.Parent = colorTrack
     Instance.new("UICorner", colorTrack).CornerRadius = UDim.new(0, 7)
     local colorKnob = Instance.new("Frame")
