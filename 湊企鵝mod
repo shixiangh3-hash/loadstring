@@ -2371,7 +2371,7 @@ local function savePresetData()
     end)
 end
 
-local pageSettings = { ai = {}, visual = {} }
+_G.PenguinModPageSettings = _G.PenguinModPageSettings or { ai = {}, visual = {} }
 
 local function getCurrentSnapshot()
     return {
@@ -2386,8 +2386,8 @@ local function getCurrentSnapshot()
         crosshairScale = crosshairScale,
         lowHp = lowHpEnabled,
         fpsCounter = fpsCounterEnabled,
-        aiAim = pageSettings.ai.get and pageSettings.ai.get() or {},
-        visual = pageSettings.visual.get and pageSettings.visual.get() or {}
+        aiAim = _G.PenguinModPageSettings.ai.get and _G.PenguinModPageSettings.ai.get() or {},
+        visual = _G.PenguinModPageSettings.visual.get and _G.PenguinModPageSettings.visual.get() or {}
     }
 end
 
@@ -2446,8 +2446,8 @@ local function applySnapshot(data)
     end
     if data.lowHp and not lowHpEnabled then lowHpToggleFn(true) end
     if data.fpsCounter and not fpsCounterEnabled then fpsCounterToggleFn(true) end
-    if data.aiAim and pageSettings.ai.apply then pageSettings.ai.apply(data.aiAim) end
-    if data.visual and pageSettings.visual.apply then pageSettings.visual.apply(data.visual) end
+    if data.aiAim and _G.PenguinModPageSettings.ai.apply then _G.PenguinModPageSettings.ai.apply(data.aiAim) end
+    if data.visual and _G.PenguinModPageSettings.visual.apply then _G.PenguinModPageSettings.visual.apply(data.visual) end
 end
 
 local menuSettingsMenu
@@ -3147,10 +3147,10 @@ local function setupAIAim()
         closeAllMenus()
         aiAimMenu.Visible = true
     end)
-    pageSettings.ai.get = function()
+    _G.PenguinModPageSettings.ai.get = function()
         return {enabled = aimEnabled, fov = showFOV, hardTurn = hardTurn, wallCheck = wallCheck, part = targetPartName, smoothness = smoothness, radius = fovRadius}
     end
-    pageSettings.ai.apply = function(data)
+    _G.PenguinModPageSettings.ai.apply = function(data)
         if type(data) ~= "table" then return end
         aimEnabled = data.enabled == true
         showFOV = data.fov == true
@@ -3441,10 +3441,10 @@ local function setupVisual()
     local done = createBtn(visualScroll, 360, "完成", Color3.fromRGB(92, 65, 76), 38)
     done.Activated:Connect(function() closeAllMenus(); main.Visible = true end)
     visualPageButton.Activated:Connect(function() closeAllMenus(); visualMenu.Visible = true end)
-    pageSettings.visual.get = function()
+    _G.PenguinModPageSettings.visual.get = function()
         return {enabled = espEnabled, border = borderEnabled, names = namesEnabled, health = healthEnabled, healthPosition = healthPosition, color = {espColor.R, espColor.G, espColor.B}}
     end
-    pageSettings.visual.apply = function(data)
+    _G.PenguinModPageSettings.visual.apply = function(data)
         if type(data) ~= "table" then return end
         if data.color and data.color[1] then espColor = Color3.new(data.color[1], data.color[2], data.color[3]) end
         healthPosition = data.healthPosition or "Right"
