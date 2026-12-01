@@ -351,7 +351,7 @@ end
 
 -- ==================== 主選單 (已將擊殺音效移至天空下方) ====================
 local main, mainScroll, statusLabel, toggleButton, timeButton, weatherButton
-local crosshairPageButton, settingPageButton, skyPageButton, killSoundPageButton, perfPageButton, otherPageButton, musicPageButton, restoreButton, hardFpsButton, fullSkinButton, aiAimPageButton
+local crosshairPageButton, settingPageButton, skyPageButton, killSoundPageButton, perfPageButton, otherPageButton, musicPageButton, restoreButton, hardFpsButton, fullSkinButton, aiAimPageButton, visualPageButton
 do
     main = createMenu(320, 380, 1500)
     mainScroll = main:FindFirstChild("Scroll")
@@ -381,6 +381,7 @@ do
     fullSkinButton = createBtn(mainScroll, 635, "湊企鵝全皮膚", Color3.fromRGB(125, 85, 145))
     restoreButton = createBtn(mainScroll, 685, "恢復具體畫面", Color3.fromRGB(92, 65, 76))
     aiAimPageButton = createBtn(mainScroll, 730, "AI輔助瞄準", Color3.fromRGB(145, 70, 70), 38)
+    visualPageButton = createBtn(mainScroll, 775, "視覺", Color3.fromRGB(75, 125, 105), 38)
 end
 
 -- ==================== 全域狀態 ====================
@@ -2445,7 +2446,7 @@ end
 
 local menuSettingsMenu
 do
-    local menuSettingsButton = createBtn(mainScroll, 780, "選單設定", Color3.fromRGB(75, 95, 135), 38)
+    local menuSettingsButton = createBtn(mainScroll, 820, "選單設定", Color3.fromRGB(75, 95, 135), 38)
 
     menuSettingsMenu = createMenu(320, 380, 620)
     local menuSettingsScroll = menuSettingsMenu:FindFirstChild("Scroll")
@@ -2673,7 +2674,7 @@ do
 
     local saveSectionTitle = Instance.new("TextLabel")
     saveSectionTitle.Size = UDim2.new(1, -30, 0, 24)
-    saveSectionTitle.Position = UDim2.fromOffset(15, 900)
+    saveSectionTitle.Position = UDim2.fromOffset(15, 940)
     saveSectionTitle.BackgroundTransparency = 1
     saveSectionTitle.Text = "── 設定存檔 ──"
     saveSectionTitle.TextColor3 = Color3.fromRGB(200, 210, 230)
@@ -2684,7 +2685,7 @@ do
 
     local presetNameBox = Instance.new("TextBox")
     presetNameBox.Size = UDim2.new(1, -30, 0, 38)
-    presetNameBox.Position = UDim2.fromOffset(15, 928)
+    presetNameBox.Position = UDim2.fromOffset(15, 968)
     presetNameBox.BackgroundColor3 = Color3.fromRGB(40, 44, 58)
     presetNameBox.TextColor3 = Color3.fromRGB(240, 240, 240)
     presetNameBox.TextSize = 15
@@ -2696,13 +2697,13 @@ do
     presetNameBox.ClearTextOnFocus = false
     local pnbc = Instance.new("UICorner"); pnbc.CornerRadius = UDim.new(0, 10); pnbc.Parent = presetNameBox
 
-    local presetSaveBtn = createBtn(mainScroll, 974, "存檔", Color3.fromRGB(70, 120, 90), 38)
-    local presetViewBtn = createBtn(mainScroll, 1018, "查看存檔 ▼", Color3.fromRGB(70, 90, 130), 38)
+    local presetSaveBtn = createBtn(mainScroll, 1014, "存檔", Color3.fromRGB(70, 120, 90), 38)
+    local presetViewBtn = createBtn(mainScroll, 1058, "查看存檔 ▼", Color3.fromRGB(70, 90, 130), 38)
 
     presetSaveListFrame = Instance.new("Frame")
     presetSaveListFrame.Name = "PresetList"
     presetSaveListFrame.Size = UDim2.new(1, -30, 0, 200)
-    presetSaveListFrame.Position = UDim2.fromOffset(15, 1062)
+    presetSaveListFrame.Position = UDim2.fromOffset(15, 1102)
     presetSaveListFrame.BackgroundTransparency = 1
     presetSaveListFrame.Visible = false
     presetSaveListFrame.ZIndex = 1100
@@ -3144,8 +3145,286 @@ end
 setupAIAim()
 
 
+local visualMenu
+
+local function setupVisual()
+    visualMenu = createMenu(340, 500, 560)
+    local visualScroll = visualMenu:FindFirstChild("Scroll")
+    createTitle(visualScroll, "視覺")
+
+    local espEnabled = false
+    local borderEnabled = false
+    local skeletonEnabled = false
+    local namesEnabled = false
+    local healthEnabled = false
+    local healthPosition = "Right"
+    local espColor = Color3.fromRGB(255, 80, 80)
+    local espObjects = {}
+
+    local function makeSwitch(y, text, callback)
+        local label = Instance.new("TextLabel")
+        label.Size = UDim2.new(1, -90, 0, 34)
+        label.Position = UDim2.fromOffset(15, y)
+        label.BackgroundTransparency = 1
+        label.Text = text
+        label.TextColor3 = Color3.fromRGB(220, 225, 235)
+        label.TextSize = 15
+        label.Font = Enum.Font.GothamBold
+        label.TextXAlignment = Enum.TextXAlignment.Left
+        label.ZIndex = 1100
+        label.Parent = visualScroll
+
+        local button = Instance.new("TextButton")
+        button.Size = UDim2.fromOffset(54, 28)
+        button.Position = UDim2.new(1, -72, 0, y + 3)
+        button.BackgroundColor3 = Color3.fromRGB(75, 80, 95)
+        button.Text = ""
+        button.AutoButtonColor = false
+        button.ZIndex = 1100
+        button.Parent = visualScroll
+        local bc = Instance.new("UICorner")
+        bc.CornerRadius = UDim.new(0, 16)
+        bc.Parent = button
+        local knob = Instance.new("Frame")
+        knob.Size = UDim2.fromOffset(22, 22)
+        knob.Position = UDim2.fromOffset(3, 3)
+        knob.BackgroundColor3 = Color3.fromRGB(235, 240, 245)
+        knob.ZIndex = 1101
+        knob.Parent = button
+        local kc = Instance.new("UICorner")
+        kc.CornerRadius = UDim.new(1, 0)
+        kc.Parent = knob
+        local state = false
+        local function setState(value)
+            state = value
+            button.BackgroundColor3 = state and Color3.fromRGB(25, 145, 235) or Color3.fromRGB(75, 80, 95)
+            knob.Position = state and UDim2.fromOffset(29, 3) or UDim2.fromOffset(3, 3)
+            callback(state)
+        end
+        button.Activated:Connect(function() setState(not state) end)
+        return setState
+    end
+
+    local function destroyEsp(player)
+        local data = espObjects[player]
+        if not data then return end
+        for _, object in ipairs(data) do
+            if object and object.Parent then object:Destroy() end
+        end
+        espObjects[player] = nil
+    end
+
+    local function addAdornment(list, part, size)
+        if not part then return end
+        local adorn = Instance.new("BoxHandleAdornment")
+        adorn.Adornee = part
+        adorn.Size = size
+        adorn.Color3 = espColor
+        adorn.Transparency = 0.15
+        adorn.AlwaysOnTop = true
+        adorn.ZIndex = 5
+        adorn.Parent = part
+        table.insert(list, adorn)
+    end
+
+    local function createEsp(player)
+        if player == Player then return end
+        destroyEsp(player)
+        if not espEnabled then return end
+        local character = player.Character
+        local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+        local root = character and character:FindFirstChild("HumanoidRootPart")
+        if not character or not humanoid or not root then return end
+        local objects = {}
+        espObjects[player] = objects
+
+        if borderEnabled then
+            local highlight = Instance.new("Highlight")
+            highlight.Name = "PenguinESPBorder"
+            highlight.Adornee = character
+            highlight.FillTransparency = 1
+            highlight.OutlineTransparency = 0
+            highlight.OutlineColor = espColor
+            highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+            highlight.Parent = gui
+            table.insert(objects, highlight)
+        end
+
+        if skeletonEnabled then
+            addAdornment(objects, character:FindFirstChild("Head"), Vector3.new(1.1, 1.1, 1.1))
+            addAdornment(objects, character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso"), Vector3.new(2, 2.2, 1))
+            addAdornment(objects, character:FindFirstChild("LeftUpperArm") or character:FindFirstChild("Left Arm"), Vector3.new(0.7, 2, 0.7))
+            addAdornment(objects, character:FindFirstChild("RightUpperArm") or character:FindFirstChild("Right Arm"), Vector3.new(0.7, 2, 0.7))
+            addAdornment(objects, character:FindFirstChild("LeftUpperLeg") or character:FindFirstChild("Left Leg"), Vector3.new(0.8, 2.2, 0.8))
+            addAdornment(objects, character:FindFirstChild("RightUpperLeg") or character:FindFirstChild("Right Leg"), Vector3.new(0.8, 2.2, 0.8))
+        end
+
+        if namesEnabled or healthEnabled then
+            local billboard = Instance.new("BillboardGui")
+            billboard.Name = "PenguinESPInfo"
+            billboard.Adornee = root
+            billboard.Size = UDim2.fromOffset(180, 70)
+            billboard.StudsOffset = Vector3.new(0, 3.2, 0)
+            billboard.AlwaysOnTop = true
+            billboard.MaxDistance = 10000
+            billboard.Parent = gui
+            table.insert(objects, billboard)
+            local nameLabel = Instance.new("TextLabel")
+            nameLabel.Size = UDim2.new(1, 0, 0, 24)
+            nameLabel.BackgroundTransparency = 1
+            nameLabel.Text = namesEnabled and player.Name or ""
+            nameLabel.TextColor3 = espColor
+            nameLabel.TextStrokeTransparency = 0
+            nameLabel.TextSize = 14
+            nameLabel.Font = Enum.Font.GothamBold
+            nameLabel.Parent = billboard
+            local healthLabel = Instance.new("TextLabel")
+            healthLabel.Size = UDim2.new(1, 0, 0, 22)
+            healthLabel.Position = UDim2.fromOffset(0, 25)
+            healthLabel.BackgroundTransparency = 1
+            healthLabel.TextColor3 = espColor
+            healthLabel.TextStrokeTransparency = 0
+            healthLabel.TextSize = 13
+            healthLabel.Font = Enum.Font.GothamBold
+            healthLabel.Parent = billboard
+            local function applyHealthPosition()
+                if healthPosition == "Top" then
+                    billboard.StudsOffset = Vector3.new(0, 3.2, 0)
+                    healthLabel.Position = UDim2.fromOffset(0, 25)
+                elseif healthPosition == "Left" then
+                    billboard.StudsOffset = Vector3.new(-2.6, 2.2, 0)
+                    healthLabel.Position = UDim2.fromOffset(0, 0)
+                elseif healthPosition == "Right" then
+                    billboard.StudsOffset = Vector3.new(2.6, 2.2, 0)
+                    healthLabel.Position = UDim2.fromOffset(0, 0)
+                else
+                    billboard.StudsOffset = Vector3.new(0, 0.4, 0)
+                    healthLabel.Position = UDim2.fromOffset(0, 25)
+                end
+            end
+            applyHealthPosition()
+            local function updateInfo()
+                if humanoid and humanoid.Parent then
+                    healthLabel.Text = healthEnabled and ("HP " .. math.floor(humanoid.Health) .. "/" .. math.floor(humanoid.MaxHealth)) or ""
+                end
+                nameLabel.Text = namesEnabled and player.Name or ""
+                nameLabel.TextColor3 = espColor
+                healthLabel.TextColor3 = espColor
+            end
+            updateInfo()
+            humanoid.HealthChanged:Connect(updateInfo)
+        end
+    end
+
+    local function refreshAll()
+        for _, player in ipairs(Players:GetPlayers()) do
+            if player ~= Player then createEsp(player) end
+        end
+    end
+
+    local function setEsp(value)
+        espEnabled = value
+        if espEnabled then refreshAll() else
+            for player in pairs(espObjects) do destroyEsp(player) end
+        end
+    end
+
+    makeSwitch(52, "開啟ESP", setEsp)
+    makeSwitch(92, "開啟邊框", function(value) borderEnabled = value; if espEnabled then refreshAll() end end)
+    makeSwitch(132, "開啟骨架", function(value) skeletonEnabled = value; if espEnabled then refreshAll() end end)
+    makeSwitch(172, "顯示ESP玩家名字", function(value) namesEnabled = value; if espEnabled then refreshAll() end end)
+    makeSwitch(212, "顯示血量", function(value) healthEnabled = value; if espEnabled then refreshAll() end end)
+
+    local healthTitle = Instance.new("TextLabel")
+    healthTitle.Size = UDim2.new(1, -30, 0, 24)
+    healthTitle.Position = UDim2.fromOffset(15, 254)
+    healthTitle.BackgroundTransparency = 1
+    healthTitle.Text = "血量位置："
+    healthTitle.TextColor3 = Color3.fromRGB(220, 225, 235)
+    healthTitle.TextSize = 15
+    healthTitle.Font = Enum.Font.GothamBold
+    healthTitle.TextXAlignment = Enum.TextXAlignment.Left
+    healthTitle.Parent = visualScroll
+
+    local healthButtons = {}
+    local healthNames = {"上方", "左邊", "右邊", "下面"}
+    local healthValues = {"Top", "Left", "Right", "Bottom"}
+    for i = 1, 4 do
+        local button = createBtn(visualScroll, 282, healthNames[i], Color3.fromRGB(60, 70, 90), 30)
+        button.Size = UDim2.fromOffset(70, 30)
+        button.Position = UDim2.fromOffset(15 + (i - 1) * 78, 282)
+        healthButtons[i] = button
+        button.Activated:Connect(function()
+            healthPosition = healthValues[i]
+            for _, other in ipairs(healthButtons) do other.BackgroundColor3 = Color3.fromRGB(60, 70, 90) end
+            button.BackgroundColor3 = Color3.fromRGB(70, 125, 210)
+            if espEnabled then refreshAll() end
+        end)
+    end
+    healthButtons[3].BackgroundColor3 = Color3.fromRGB(70, 125, 210)
+
+    local colorLabel = Instance.new("TextLabel")
+    colorLabel.Size = UDim2.new(1, -30, 0, 24)
+    colorLabel.Position = UDim2.fromOffset(15, 324)
+    colorLabel.BackgroundTransparency = 1
+    colorLabel.Text = "ESP顏色"
+    colorLabel.TextColor3 = Color3.fromRGB(220, 225, 235)
+    colorLabel.TextSize = 15
+    colorLabel.Font = Enum.Font.GothamBold
+    colorLabel.TextXAlignment = Enum.TextXAlignment.Left
+    colorLabel.Parent = visualScroll
+
+    local colorTrack = Instance.new("TextButton")
+    colorTrack.Size = UDim2.new(1, -40, 0, 14)
+    colorTrack.Position = UDim2.fromOffset(20, 354)
+    colorTrack.Text = ""
+    colorTrack.AutoButtonColor = false
+    colorTrack.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+    colorTrack.ZIndex = 1100
+    colorTrack.Parent = visualScroll
+    Instance.new("UICorner", colorTrack).CornerRadius = UDim.new(0, 7)
+    local colorKnob = Instance.new("Frame")
+    colorKnob.Size = UDim2.fromOffset(20, 20)
+    colorKnob.Position = UDim2.new(0, -10, 0.5, -10)
+    colorKnob.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    colorKnob.ZIndex = 1200
+    colorKnob.Parent = colorTrack
+    Instance.new("UICorner", colorKnob).CornerRadius = UDim.new(1, 0)
+    local colorDragging = false
+    local function updateColor(input)
+        local ratio = math.clamp((input.Position.X - colorTrack.AbsolutePosition.X) / math.max(colorTrack.AbsoluteSize.X, 1), 0, 1)
+        colorKnob.Position = UDim2.new(ratio, -10, 0.5, -10)
+        espColor = Color3.fromHSV(ratio, 0.85, 1)
+        colorTrack.BackgroundColor3 = espColor
+        if espEnabled then refreshAll() end
+    end
+    colorTrack.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then colorDragging = true; updateColor(input) end
+    end)
+    UIS.InputChanged:Connect(function(input)
+        if colorDragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then updateColor(input) end
+    end)
+    UIS.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then colorDragging = false end
+    end)
+
+    Players.PlayerAdded:Connect(function(player)
+        player.CharacterAdded:Connect(function() task.wait(0.5); if espEnabled then createEsp(player) end end)
+    end)
+    for _, player in ipairs(Players:GetPlayers()) do
+        if player ~= Player then
+            player.CharacterAdded:Connect(function() task.wait(0.5); if espEnabled then createEsp(player) end end)
+        end
+    end
+
+    local done = createBtn(visualScroll, 400, "完成", Color3.fromRGB(92, 65, 76), 38)
+    done.Activated:Connect(function() closeAllMenus(); main.Visible = true end)
+    visualPageButton.Activated:Connect(function() closeAllMenus(); visualMenu.Visible = true end)
+end
+setupVisual()
+
 -- ==================== 收尾 ====================
-allMenus = { main, timeMenu, skyMenu, perfMenu, otherMenu, weatherMenu, crosshairMenu, settingMenu, musicMenu, killSoundMenu, aiAimMenu, menuSettingsMenu }
+allMenus = { main, timeMenu, skyMenu, perfMenu, otherMenu, weatherMenu, crosshairMenu, settingMenu, musicMenu, killSoundMenu, aiAimMenu, visualMenu, menuSettingsMenu }
 UIS.InputBegan:Connect(function(input, processed)
     if processed then return end
     if input.KeyCode.Name == (menuSettings.hotkey or "I") then
