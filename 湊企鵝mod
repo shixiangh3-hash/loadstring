@@ -351,7 +351,7 @@ end
 
 -- ==================== 主選單 (已將擊殺音效移至天空下方) ====================
 local main, mainScroll, statusLabel, toggleButton, timeButton, weatherButton
-local crosshairPageButton, settingPageButton, skyPageButton, killSoundPageButton, perfPageButton, otherPageButton, musicPageButton, restoreButton, hardFpsButton, fullSkinButton, aiAimPageButton, visualPageButton, competitorPageButton
+local crosshairPageButton, settingPageButton, skyPageButton, killSoundPageButton, perfPageButton, otherPageButton, musicPageButton, restoreButton, hardFpsButton, fullSkinButton, aiAimPageButton, visualPageButton
 do
     main = createMenu(320, 380, 1500)
     mainScroll = main:FindFirstChild("Scroll")
@@ -382,7 +382,6 @@ do
     restoreButton = createBtn(mainScroll, 685, "恢復具體畫面", Color3.fromRGB(92, 65, 76))
     aiAimPageButton = createBtn(mainScroll, 730, "AI輔助瞄準", Color3.fromRGB(145, 70, 70), 38)
     visualPageButton = createBtn(mainScroll, 775, "視覺", Color3.fromRGB(75, 125, 105), 38)
-    competitorPageButton = createBtn(mainScroll, 820, "競爭者設置", Color3.fromRGB(125, 85, 70), 38)
 end
 
 -- ==================== 全域狀態 ====================
@@ -2112,55 +2111,47 @@ do
     end)
 end
 
--- ==================== 競爭者設置頁面 ====================
+-- ==================== 競爭者設置頁面（register-safe） ====================
 local competitorMenu
 do
+    local competitorPageButton = createBtn(mainScroll, 820, "競爭者設置", Color3.fromRGB(125, 85, 70), 38)
     competitorMenu = createMenu(320, 380, 430)
     local competitorScroll = competitorMenu:FindFirstChild("Scroll")
     createTitle(competitorScroll, "競爭者設置")
-    local competitorFeatures = {
-        {label = "麥塊紋理包", url = MINECRAFT_URL, color = Color3.fromRGB(105, 92, 68)},
-        {label = "麥塊小刀", url = "https://raw.githubusercontent.com/betterthanbefore0207767837-cyber/Ggdddf/refs/heads/main/Craty%20knife", color = Color3.fromRGB(95, 80, 125)},
-        {label = "無手", url = "https://raw.githubusercontent.com/betterthanbefore0207767837-cyber/Rick/refs/heads/main/Ricyyy", color = Color3.fromRGB(70, 100, 120)},
-        {label = "特展英豪手", url = "https://raw.githubusercontent.com/mrbeanissohot/Bean-sValorant/refs/heads/main/Valorant.lua", color = Color3.fromRGB(80, 115, 95)}
-    }
-    local loaded = {}
-    local function runCompetitorFeature(item, button)
-        if loaded[item.label] then
-            showToast(item.label .. "已載入")
-            return
-        end
+    local function runCompetitorRemote(url, label, button)
         local ok, err = pcall(function()
             if not loadstring then error("不支援 loadstring") end
-            local source = game:HttpGet(item.url)
-            local fn = loadstring(source)
+            local fn = loadstring(game:HttpGet(url))
             if not fn then error("遠端腳本無法編譯") end
             fn()
         end)
         if ok then
-            loaded[item.label] = true
-            button.Text = item.label .. "：已載入"
-            showToast(item.label .. "已載入")
+            button.Text = label .. "：已載入"
+            showToast(label .. "已載入")
         else
-            showToast(item.label .. "載入失敗")
+            showToast(label .. "載入失敗")
             warn("[競爭者設置] " .. tostring(err))
         end
     end
-    for i, item in ipairs(competitorFeatures) do
-        local button = createBtn(competitorScroll, 52 + (i - 1) * 48, item.label, item.color, 40)
-        button.Activated:Connect(function() runCompetitorFeature(item, button) end)
-    end
+    local minecraftPackButton = createBtn(competitorScroll, 52, "麥塊紋理包", Color3.fromRGB(105, 92, 68), 40)
+    minecraftPackButton.Activated:Connect(function()
+        runCompetitorRemote(MINECRAFT_URL, "麥塊紋理包", minecraftPackButton)
+    end)
+    local minecraftKnifeButton = createBtn(competitorScroll, 100, "麥塊小刀", Color3.fromRGB(95, 80, 125), 40)
+    minecraftKnifeButton.Activated:Connect(function()
+        runCompetitorRemote("https://raw.githubusercontent.com/betterthanbefore0207767837-cyber/Ggdddf/refs/heads/main/Craty%20knife", "麥塊小刀", minecraftKnifeButton)
+    end)
+    local noHandsButton = createBtn(competitorScroll, 148, "無手", Color3.fromRGB(70, 100, 120), 40)
+    noHandsButton.Activated:Connect(function()
+        runCompetitorRemote("https://raw.githubusercontent.com/betterthanbefore0207767837-cyber/Rick/refs/heads/main/Ricyyy", "無手", noHandsButton)
+    end)
+    local valHandsButton = createBtn(competitorScroll, 196, "特展英豪手", Color3.fromRGB(80, 115, 95), 40)
+    valHandsButton.Activated:Connect(function()
+        runCompetitorRemote("https://raw.githubusercontent.com/mrbeanissohot/Bean-sValorant/refs/heads/main/Valorant.lua", "特展英豪手", valHandsButton)
+    end)
     local diamondButton = createBtn(competitorScroll, 244, "鑽石擊殺特效", Color3.fromRGB(100, 80, 135), 40)
     diamondButton.Activated:Connect(function()
-        local ok, err = pcall(function()
-            if not loadstring then error("不支援 loadstring") end
-            local source = game:HttpGet("https://raw.githubusercontent.com/mizcanscripts/Test/refs/heads/main/diamondhands-finisherv1.4.lua")
-            local fn = loadstring(source)
-            if not fn then error("遠端腳本無法編譯") end
-            fn()
-        end)
-        if ok then diamondButton.Text = "鑽石擊殺特效：已載入"; showToast("鑽石擊殺特效已載入")
-        else showToast("鑽石擊殺特效載入失敗"); warn("[競爭者設置] " .. tostring(err)) end
+        runCompetitorRemote("https://raw.githubusercontent.com/mizcanscripts/Test/refs/heads/main/diamondhands-finisherv1.4.lua", "鑽石擊殺特效", diamondButton)
     end)
     local competitorDone = createBtn(competitorScroll, 292, "完成", Color3.fromRGB(92, 65, 76), 38)
     competitorDone.Activated:Connect(function() closeAllMenus(); main.Visible = true end)
