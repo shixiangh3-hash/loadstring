@@ -351,7 +351,7 @@ end
 
 -- ==================== 主選單 (已將擊殺音效移至天空下方) ====================
 local main, mainScroll, statusLabel, toggleButton, timeButton, weatherButton
-local crosshairPageButton, settingPageButton, skyPageButton, killSoundPageButton, perfPageButton, otherPageButton, musicPageButton, restoreButton, hardFpsButton, fullSkinButton, aiAimPageButton, visualPageButton
+local crosshairPageButton, settingPageButton, skyPageButton, killSoundPageButton, perfPageButton, otherPageButton, musicPageButton, restoreButton, hardFpsButton, fullSkinButton, aiAimPageButton, visualPageButton, competitorPageButton
 do
     main = createMenu(320, 380, 1500)
     mainScroll = main:FindFirstChild("Scroll")
@@ -382,6 +382,7 @@ do
     restoreButton = createBtn(mainScroll, 685, "恢復具體畫面", Color3.fromRGB(92, 65, 76))
     aiAimPageButton = createBtn(mainScroll, 730, "AI輔助瞄準", Color3.fromRGB(145, 70, 70), 38)
     visualPageButton = createBtn(mainScroll, 775, "視覺", Color3.fromRGB(75, 125, 105), 38)
+    competitorPageButton = createBtn(mainScroll, 820, "競爭者設置", Color3.fromRGB(125, 85, 70), 38)
 end
 
 -- ==================== 全域狀態 ====================
@@ -1274,6 +1275,7 @@ do
         {name = "Monster kill", id = "130772284"}, {name = "Cs", id = "18315629371"}, {name = "曼波", id = "119974879573475"},
         {name = "Where are you going", id = "120485241925186"}, {name = "Vine boom", id = "89674764872022"},
         {name = "雞叫", id = "117909139728666"}, {name = "都哎呦（？", id = "112625658963831"},
+        {name = "Sata Andaji", id = "135097031120155"},
         {name = "Oh my god", id = "336771379"}, {name = "Fbi open door", id = "102865919016574"}, {name = "Heheha", id = "114072050006157"}
     }
 
@@ -1947,17 +1949,15 @@ do
     local settingScroll = settingMenu:FindFirstChild("Scroll")
     createTitle(settingScroll, "畫面設定")
     local fpsButton = createBtn(settingScroll, 52, "增加FPS", Color3.fromRGB(70, 110, 95), 40)
-    local minecraftButton = createBtn(settingScroll, 105, "麥塊紋理包", Color3.fromRGB(105, 92, 68), 40)
-    local blackTextureButton = createBtn(settingScroll, 158, "黑色紋理", Color3.fromRGB(40, 40, 45), 40)
-    local stretchButton = createBtn(settingScroll, 211, "螢幕拉伸 (640x480)", Color3.fromRGB(60, 80, 120), 40)
-    local fpsCounterButton = createBtn(settingScroll, 264, "FPS 顯示器", Color3.fromRGB(50, 90, 80), 40)
-    local lowHpButton = createBtn(settingScroll, 317, "低血量警示", Color3.fromRGB(130, 60, 60), 40)
-    local settingDone = createBtn(settingScroll, 370, "完成", Color3.fromRGB(92, 65, 76), 38)
+    local blackTextureButton = createBtn(settingScroll, 105, "黑色紋理", Color3.fromRGB(40, 40, 45), 40)
+    local stretchButton = createBtn(settingScroll, 158, "螢幕拉伸 (640x480)", Color3.fromRGB(60, 80, 120), 40)
+    local fpsCounterButton = createBtn(settingScroll, 211, "FPS 顯示器", Color3.fromRGB(50, 90, 80), 40)
+    local lowHpButton = createBtn(settingScroll, 264, "低血量警示", Color3.fromRGB(130, 60, 60), 40)
+    local settingDone = createBtn(settingScroll, 317, "完成", Color3.fromRGB(92, 65, 76), 38)
     settingPageButton.Activated:Connect(function() closeAllMenus(); settingMenu.Visible = true end)
     settingDone.Activated:Connect(function() closeAllMenus(); main.Visible = true end)
 
     local fpsEnabled = false
-    local minecraftEnabled = false
     local blackTextureEnabled = false
     local stretchEnabled = false
     local fpsGui, fpsLabel, fpsConnection = nil, nil, nil
@@ -2081,18 +2081,6 @@ do
         end)
         showToast("增加FPS已載入")
     end)
-    minecraftButton.Activated:Connect(function()
-        if minecraftEnabled then showToast("麥塊紋理包已載入"); return end
-        minecraftEnabled = true
-        minecraftButton.Text = "麥塊紋理包：已載入"
-        pcall(function()
-            if not loadstring then error("不支援 loadstring") end
-            local source = game:HttpGet(MINECRAFT_URL)
-            local fn = loadstring(source)
-            if fn then fn() end
-        end)
-        showToast("麥塊紋理包已載入")
-    end)
     blackTextureButton.Activated:Connect(function()
         if blackTextureEnabled then showToast("黑色紋理已載入"); return end
         blackTextureEnabled = true
@@ -2124,6 +2112,60 @@ do
     end)
 end
 
+-- ==================== 競爭者設置頁面 ====================
+local competitorMenu
+do
+    competitorMenu = createMenu(320, 380, 430)
+    local competitorScroll = competitorMenu:FindFirstChild("Scroll")
+    createTitle(competitorScroll, "競爭者設置")
+    local competitorFeatures = {
+        {label = "麥塊紋理包", url = MINECRAFT_URL, color = Color3.fromRGB(105, 92, 68)},
+        {label = "麥塊小刀", url = "https://raw.githubusercontent.com/betterthanbefore0207767837-cyber/Ggdddf/refs/heads/main/Craty%20knife", color = Color3.fromRGB(95, 80, 125)},
+        {label = "無手", url = "https://raw.githubusercontent.com/betterthanbefore0207767837-cyber/Rick/refs/heads/main/Ricyyy", color = Color3.fromRGB(70, 100, 120)},
+        {label = "特展英豪手", url = "https://raw.githubusercontent.com/mrbeanissohot/Bean-sValorant/refs/heads/main/Valorant.lua", color = Color3.fromRGB(80, 115, 95)}
+    }
+    local loaded = {}
+    local function runCompetitorFeature(item, button)
+        if loaded[item.label] then
+            showToast(item.label .. "已載入")
+            return
+        end
+        local ok, err = pcall(function()
+            if not loadstring then error("不支援 loadstring") end
+            local source = game:HttpGet(item.url)
+            local fn = loadstring(source)
+            if not fn then error("遠端腳本無法編譯") end
+            fn()
+        end)
+        if ok then
+            loaded[item.label] = true
+            button.Text = item.label .. "：已載入"
+            showToast(item.label .. "已載入")
+        else
+            showToast(item.label .. "載入失敗")
+            warn("[競爭者設置] " .. tostring(err))
+        end
+    end
+    for i, item in ipairs(competitorFeatures) do
+        local button = createBtn(competitorScroll, 52 + (i - 1) * 48, item.label, item.color, 40)
+        button.Activated:Connect(function() runCompetitorFeature(item, button) end)
+    end
+    local diamondButton = createBtn(competitorScroll, 244, "鑽石擊殺特效", Color3.fromRGB(100, 80, 135), 40)
+    diamondButton.Activated:Connect(function()
+        local ok, err = pcall(function()
+            if not loadstring then error("不支援 loadstring") end
+            local source = game:HttpGet("https://raw.githubusercontent.com/mizcanscripts/Test/refs/heads/main/diamondhands-finisherv1.4.lua")
+            local fn = loadstring(source)
+            if not fn then error("遠端腳本無法編譯") end
+            fn()
+        end)
+        if ok then diamondButton.Text = "鑽石擊殺特效：已載入"; showToast("鑽石擊殺特效已載入")
+        else showToast("鑽石擊殺特效載入失敗"); warn("[競爭者設置] " .. tostring(err)) end
+    end)
+    local competitorDone = createBtn(competitorScroll, 292, "完成", Color3.fromRGB(92, 65, 76), 38)
+    competitorDone.Activated:Connect(function() closeAllMenus(); main.Visible = true end)
+    competitorPageButton.Activated:Connect(function() closeAllMenus(); competitorMenu.Visible = true end)
+end
 -- ==================== 音樂頁面 ====================
 local musicMenu
 local musicSound = nil
@@ -2452,7 +2494,7 @@ end
 
 local menuSettingsMenu
 do
-    local menuSettingsButton = createBtn(mainScroll, 820, "選單設定", Color3.fromRGB(75, 95, 135), 38)
+    local menuSettingsButton = createBtn(mainScroll, 865, "選單設定", Color3.fromRGB(75, 95, 135), 38)
 
     menuSettingsMenu = createMenu(320, 380, 620)
     local menuSettingsScroll = menuSettingsMenu:FindFirstChild("Scroll")
@@ -3461,7 +3503,7 @@ end
 setupVisual()
 
 -- ==================== 收尾 ====================
-allMenus = { main, timeMenu, skyMenu, perfMenu, otherMenu, weatherMenu, crosshairMenu, settingMenu, musicMenu, killSoundMenu, aiAimMenu, visualMenu, menuSettingsMenu }
+allMenus = { main, timeMenu, skyMenu, perfMenu, otherMenu, weatherMenu, crosshairMenu, settingMenu, musicMenu, killSoundMenu, aiAimMenu, visualMenu, competitorMenu, menuSettingsMenu }
 UIS.InputBegan:Connect(function(input, processed)
     if processed then return end
     if input.KeyCode.Name == (menuSettings.hotkey or "I") then
