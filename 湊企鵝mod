@@ -2748,70 +2748,80 @@ do
     presetSaveListFrame.ZIndex = 1100
     presetSaveListFrame.Parent = mainScroll
 
-    local function refreshPresetList()
+    local refreshPresetList
+    local function addPresetRow(save, index, y)
+        local row = Instance.new("Frame")
+        row.Size = UDim2.new(1, 0, 0, 36)
+        row.Position = UDim2.fromOffset(0, y)
+        row.BackgroundColor3 = Color3.fromRGB(50, 60, 85)
+        row.BorderSizePixel = 0
+        row.ZIndex = 1100
+        row.Parent = presetSaveListFrame
+        local rc = Instance.new("UICorner")
+        rc.CornerRadius = UDim.new(0, 8)
+        rc.Parent = row
+
+        local nameLabel = Instance.new("TextLabel")
+        nameLabel.Size = UDim2.new(1, -130, 1, 0)
+        nameLabel.Position = UDim2.fromOffset(10, 0)
+        nameLabel.BackgroundTransparency = 1
+        nameLabel.Text = save.name
+        nameLabel.TextColor3 = Color3.fromRGB(230, 235, 245)
+        nameLabel.TextSize = 13
+        nameLabel.Font = Enum.Font.GothamBold
+        nameLabel.TextXAlignment = Enum.TextXAlignment.Left
+        nameLabel.TextTruncate = Enum.TextTruncate.AtEnd
+        nameLabel.ZIndex = 1150
+        nameLabel.Parent = row
+
+        local loadBtn = Instance.new("TextButton")
+        loadBtn.Size = UDim2.fromOffset(56, 30)
+        loadBtn.Position = UDim2.new(1, -124, 0.5, -15)
+        loadBtn.BackgroundColor3 = Color3.fromRGB(70, 130, 90)
+        loadBtn.Text = "載入"
+        loadBtn.TextColor3 = Color3.fromRGB(240, 240, 240)
+        loadBtn.TextSize = 12
+        loadBtn.Font = Enum.Font.GothamBold
+        loadBtn.ZIndex = 1150
+        loadBtn.Parent = row
+        local lbc = Instance.new("UICorner")
+        lbc.CornerRadius = UDim.new(0, 6)
+        lbc.Parent = loadBtn
+        loadBtn.Activated:Connect(function()
+            playClick()
+            applySnapshot(save.data)
+            showToast("已載入存檔：" .. save.name)
+        end)
+
+        local delBtn = Instance.new("TextButton")
+        delBtn.Size = UDim2.fromOffset(56, 30)
+        delBtn.Position = UDim2.new(1, -64, 0.5, -15)
+        delBtn.BackgroundColor3 = Color3.fromRGB(150, 60, 60)
+        delBtn.Text = "刪除"
+        delBtn.TextColor3 = Color3.fromRGB(255, 220, 220)
+        delBtn.TextSize = 12
+        delBtn.Font = Enum.Font.GothamBold
+        delBtn.ZIndex = 1150
+        delBtn.Parent = row
+        local dbc = Instance.new("UICorner")
+        dbc.CornerRadius = UDim.new(0, 6)
+        dbc.Parent = delBtn
+        delBtn.Activated:Connect(function()
+            playClick()
+            table.remove(presetSaves, index)
+            savePresetData()
+            refreshPresetList()
+            showToast("已刪除存檔：" .. save.name)
+        end)
+    end
+
+    refreshPresetList = function()
         for _, child in ipairs(presetSaveListFrame:GetChildren()) do
             if child:IsA("Frame") or child:IsA("TextLabel") then child:Destroy() end
         end
         local y = 0
         for i, save in ipairs(presetSaves) do
-            local row = Instance.new("Frame")
-            row.Size = UDim2.new(1, 0, 0, 36)
-            row.Position = UDim2.fromOffset(0, y)
-            row.BackgroundColor3 = Color3.fromRGB(50, 60, 85)
-            row.BorderSizePixel = 0
-            row.ZIndex = 1100
-            row.Parent = presetSaveListFrame
-            local rc = Instance.new("UICorner"); rc.CornerRadius = UDim.new(0, 8); rc.Parent = row
-
-            local nameLabel = Instance.new("TextLabel")
-            nameLabel.Size = UDim2.new(1, -130, 1, 0)
-            nameLabel.Position = UDim2.fromOffset(10, 0)
-            nameLabel.BackgroundTransparency = 1
-            nameLabel.Text = save.name
-            nameLabel.TextColor3 = Color3.fromRGB(230, 235, 245)
-            nameLabel.TextSize = 13
-            nameLabel.Font = Enum.Font.GothamBold
-            nameLabel.TextXAlignment = Enum.TextXAlignment.Left
-            nameLabel.TextTruncate = Enum.TextTruncate.AtEnd
-            nameLabel.ZIndex = 1150
-            nameLabel.Parent = row
-
-            local loadBtn = Instance.new("TextButton")
-            loadBtn.Size = UDim2.fromOffset(56, 30)
-            loadBtn.Position = UDim2.new(1, -124, 0.5, -15)
-            loadBtn.BackgroundColor3 = Color3.fromRGB(70, 130, 90)
-            loadBtn.Text = "載入"
-            loadBtn.TextColor3 = Color3.fromRGB(240, 240, 240)
-            loadBtn.TextSize = 12
-            loadBtn.Font = Enum.Font.GothamBold
-            loadBtn.ZIndex = 1150
-            loadBtn.Parent = row
-            local lbc = Instance.new("UICorner"); lbc.CornerRadius = UDim.new(0, 6); lbc.Parent = loadBtn
-            loadBtn.Activated:Connect(function()
-                playClick()
-                applySnapshot(save.data)
-                showToast("已載入存檔：" .. save.name)
-            end)
-
-            local delBtn = Instance.new("TextButton")
-            delBtn.Size = UDim2.fromOffset(56, 30)
-            delBtn.Position = UDim2.new(1, -64, 0.5, -15)
-            delBtn.BackgroundColor3 = Color3.fromRGB(150, 60, 60)
-            delBtn.Text = "刪除"
-            delBtn.TextColor3 = Color3.fromRGB(255, 220, 220)
-            delBtn.TextSize = 12
-            delBtn.Font = Enum.Font.GothamBold
-            delBtn.ZIndex = 1150
-            delBtn.Parent = row
-            local dbc = Instance.new("UICorner"); dbc.CornerRadius = UDim.new(0, 6); dbc.Parent = delBtn
-            delBtn.Activated:Connect(function()
-                playClick()
-                table.remove(presetSaves, i)
-                savePresetData()
-                refreshPresetList()
-                showToast("已刪除存檔：" .. save.name)
-            end)
-
+            addPresetRow(save, i, y)
             y = y + 40
         end
         if #presetSaves == 0 then
