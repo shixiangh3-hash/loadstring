@@ -1274,6 +1274,7 @@ do
         {name = "Monster kill", id = "130772284"}, {name = "Cs", id = "18315629371"}, {name = "曼波", id = "119974879573475"},
         {name = "Where are you going", id = "120485241925186"}, {name = "Vine boom", id = "89674764872022"},
         {name = "雞叫", id = "117909139728666"}, {name = "都哎呦（？", id = "112625658963831"},
+        {name = "Sata Andaji", id = "135097031120155"},
         {name = "Oh my god", id = "336771379"}, {name = "Fbi open door", id = "102865919016574"}, {name = "Heheha", id = "114072050006157"}
     }
 
@@ -2112,7 +2113,7 @@ end
 
 -- ==================== 競爭者設置（三項 no-local） ====================
 _G.PenguinCompetitorButton = createBtn(mainScroll, 820, "競爭者設置", Color3.fromRGB(125, 85, 70), 38)
-_G.PenguinCompetitorMenu = createMenu(320, 380, 330)
+_G.PenguinCompetitorMenu = createMenu(320, 380, 430)
 _G.PenguinCompetitorScroll = _G.PenguinCompetitorMenu:FindFirstChild("Scroll")
 createTitle(_G.PenguinCompetitorScroll, "競爭者設置")
 _G.PenguinCompetitorScroll.ZIndex = 1250
@@ -2176,7 +2177,47 @@ _G.PenguinNoHandsButton.Activated:Connect(function()
         warn("[競爭者設置] " .. tostring(_G.PenguinNoHandsErr))
     end
 end)
-_G.PenguinCompetitorDone = createBtn(_G.PenguinCompetitorScroll, 240, "完成", Color3.fromRGB(92, 65, 76), 38)
+_G.PenguinValHandsButton = createBtn(_G.PenguinCompetitorScroll, 240, "特展英豪手", Color3.fromRGB(80, 115, 95), 40)
+_G.PenguinValHandsButton.Visible = true
+_G.PenguinValHandsButton.Active = true
+_G.PenguinValHandsButton.ZIndex = 1300
+_G.PenguinValHandsButton.Activated:Connect(function()
+    _G.PenguinValHandsOk, _G.PenguinValHandsErr = pcall(function()
+        if not loadstring then error("不支援 loadstring") end
+        _G.PenguinValHandsFn = loadstring(game:HttpGet("https://raw.githubusercontent.com/mrbeanissohot/Bean-sValorant/refs/heads/main/Valorant.lua"))
+        if not _G.PenguinValHandsFn then error("特展英豪手無法編譯") end
+        _G.PenguinValHandsFn()
+    end)
+    if _G.PenguinValHandsOk then
+        _G.PenguinValHandsButton.Text = "特展英豪手：已載入"
+        showToast("特展英豪手已載入")
+    else
+        _G.PenguinValHandsButton.Text = "特展英豪手：載入失敗"
+        showToast("特展英豪手載入失敗")
+        warn("[競爭者設置] " .. tostring(_G.PenguinValHandsErr))
+    end
+end)
+_G.PenguinDiamondButton = createBtn(_G.PenguinCompetitorScroll, 300, "鑽石擊殺特效", Color3.fromRGB(100, 80, 135), 40)
+_G.PenguinDiamondButton.Visible = true
+_G.PenguinDiamondButton.Active = true
+_G.PenguinDiamondButton.ZIndex = 1300
+_G.PenguinDiamondButton.Activated:Connect(function()
+    _G.PenguinDiamondOk, _G.PenguinDiamondErr = pcall(function()
+        if not loadstring then error("不支援 loadstring") end
+        _G.PenguinDiamondFn = loadstring(game:HttpGet("https://raw.githubusercontent.com/mizcanscripts/Test/refs/heads/main/diamondhands-finisherv1.4.lua"))
+        if not _G.PenguinDiamondFn then error("鑽石擊殺特效無法編譯") end
+        _G.PenguinDiamondFn()
+    end)
+    if _G.PenguinDiamondOk then
+        _G.PenguinDiamondButton.Text = "鑽石擊殺特效：已載入"
+        showToast("鑽石擊殺特效已載入")
+    else
+        _G.PenguinDiamondButton.Text = "鑽石擊殺特效：載入失敗"
+        showToast("鑽石擊殺特效載入失敗")
+        warn("[競爭者設置] " .. tostring(_G.PenguinDiamondErr))
+    end
+end)
+_G.PenguinCompetitorDone = createBtn(_G.PenguinCompetitorScroll, 360, "完成", Color3.fromRGB(92, 65, 76), 38)
 _G.PenguinCompetitorDone.Visible = true
 _G.PenguinCompetitorDone.ZIndex = 1300
 _G.PenguinCompetitorDone.Activated:Connect(function() closeAllMenus(); main.Visible = true end)
