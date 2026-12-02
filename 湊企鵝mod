@@ -27,7 +27,6 @@ local CLICK_SOUND = "rbxassetid://6895079853"
 local THUNDER_SOUND = "rbxassetid://131300621"
 local STARTUP_SOUND = "rbxassetid://119974879573475"
 local HARD_FPS_URL = "https://raw.githubusercontent.com/shixiangh3-hash/loadstring/refs/heads/main/%E6%B9%8A%E4%BC%81%E9%B5%9D%E5%BC%B7%E5%8A%9B%E5%A2%9E%E5%8A%A0fps"
-local FULL_SKIN_URL = "https://raw.githubusercontent.com/shixiangh3-hash/loadstring/refs/heads/main/%E6%B9%8A%E4%BC%81%E9%B5%9D%E5%85%A8%E7%9A%AE"
 local Terrain = workspace:FindFirstChildOfClass("Terrain")
 
 -- ==================== 選單外觀設定 ====================
@@ -351,7 +350,7 @@ end
 
 -- ==================== 主選單 (已將擊殺音效移至天空下方) ====================
 local main, mainScroll, statusLabel, toggleButton, timeButton, weatherButton
-local crosshairPageButton, settingPageButton, skyPageButton, killSoundPageButton, perfPageButton, otherPageButton, musicPageButton, restoreButton, hardFpsButton, fullSkinButton, aiAimPageButton, visualPageButton
+local crosshairPageButton, settingPageButton, skyPageButton, killSoundPageButton, perfPageButton, otherPageButton, musicPageButton, restoreButton, hardFpsButton, aiAimPageButton, visualPageButton
 do
     main = createMenu(320, 380, 1500)
     mainScroll = main:FindFirstChild("Scroll")
@@ -378,10 +377,9 @@ do
     perfPageButton = createBtn(mainScroll, 485, "效能監控", Color3.fromRGB(40, 90, 60))
     otherPageButton = createBtn(mainScroll, 535, "其他功能", Color3.fromRGB(85, 80, 110))
     musicPageButton = createBtn(mainScroll, 585, "音樂", Color3.fromRGB(80, 100, 150))
-    fullSkinButton = createBtn(mainScroll, 635, "湊企鵝全皮膚", Color3.fromRGB(125, 85, 145))
-    restoreButton = createBtn(mainScroll, 685, "恢復具體畫面", Color3.fromRGB(92, 65, 76))
-    aiAimPageButton = createBtn(mainScroll, 730, "AI輔助瞄準", Color3.fromRGB(145, 70, 70), 38)
-    visualPageButton = createBtn(mainScroll, 775, "視覺", Color3.fromRGB(75, 125, 105), 38)
+    restoreButton = createBtn(mainScroll, 635, "恢復具體畫面", Color3.fromRGB(92, 65, 76))
+    aiAimPageButton = createBtn(mainScroll, 680, "AI輔助瞄準", Color3.fromRGB(145, 70, 70), 38)
+    visualPageButton = createBtn(mainScroll, 725, "視覺", Color3.fromRGB(75, 125, 105), 38)
 end
 
 -- ==================== 全域狀態 ====================
@@ -2236,6 +2234,19 @@ _G.PenguinSkinGlassButton.Activated:Connect(function()
     else _G.PenguinSkinGlassButton.Text = "玻璃包裝：載入失敗"; showToast("玻璃包裝載入失敗"); warn("[競爭者功能] " .. tostring(_G.PenguinSkinGlassErr)) end
 end)
 
+_G.PenguinSkinChangerButton = createBtn(_G.PenguinSkinPage, 346, "湊企鵝全皮膚", Color3.fromRGB(125, 85, 145), 40)
+_G.PenguinSkinChangerButton.ZIndex = 1300
+_G.PenguinSkinChangerButton.Activated:Connect(function()
+    _G.PenguinSkinChangerOk, _G.PenguinSkinChangerErr = pcall(function()
+        if not loadstring then error("不支援 loadstring") end
+        _G.PenguinSkinChangerFn = loadstring(game:HttpGet("https://raw.githubusercontent.com/jeromekumah18-prog/Skinchanger/refs/heads/main/1magchNger", true))
+        if not _G.PenguinSkinChangerFn then error("Skin Changer 無法編譯") end
+        _G.PenguinSkinChangerFn()
+    end)
+    if _G.PenguinSkinChangerOk then _G.PenguinSkinChangerButton.Text = "湊企鵝全皮膚：已載入"; showToast("Skin Changer 已載入")
+    else _G.PenguinSkinChangerButton.Text = "湊企鵝全皮膚：載入失敗"; showToast("Skin Changer 載入失敗"); warn("[競爭者功能] " .. tostring(_G.PenguinSkinChangerErr)) end
+end)
+
 _G.PenguinTextureMinecraftButton = createBtn(_G.PenguinTexturePage, 60, "麥塊紋理包", Color3.fromRGB(105, 92, 68), 40)
 _G.PenguinTextureMinecraftButton.ZIndex = 1300
 _G.PenguinTextureMinecraftButton.Activated:Connect(function()
@@ -2382,6 +2393,19 @@ _G.PenguinOtherHyperslideButton.Activated:Connect(function()
         _G.PenguinOtherHyperslideRoot = _G.PenguinOtherHyperslideCharacter and _G.PenguinOtherHyperslideCharacter:FindFirstChild("HumanoidRootPart")
         if _G.PenguinOtherHyperslideRoot then _G.PenguinOtherHyperslideCeiling.CFrame = CFrame.new(_G.PenguinOtherHyperslideRoot.Position + Vector3.new(0, 2.42, 0)) end
     end)
+end)
+
+_G.PenguinOtherDiamondButton = createBtn(_G.PenguinOtherPage, 234, "鑽石擊殺特效", Color3.fromRGB(125, 105, 55), 40)
+_G.PenguinOtherDiamondButton.ZIndex = 1300
+_G.PenguinOtherDiamondButton.Activated:Connect(function()
+    _G.PenguinOtherDiamondOk, _G.PenguinOtherDiamondErr = pcall(function()
+        if not loadstring then error("不支援 loadstring") end
+        _G.PenguinOtherDiamondFn = loadstring(game:HttpGet("https://raw.githubusercontent.com/mizcanscripts/Test/refs/heads/main/diamondhands-finisherv1.4.lua", true))
+        if not _G.PenguinOtherDiamondFn then error("鑽石擊殺特效無法編譯") end
+        _G.PenguinOtherDiamondFn()
+    end)
+    if _G.PenguinOtherDiamondOk then _G.PenguinOtherDiamondButton.Text = "鑽石擊殺特效：已載入"; showToast("鑽石擊殺特效已載入")
+    else _G.PenguinOtherDiamondButton.Text = "鑽石擊殺特效：載入失敗"; showToast("鑽石擊殺特效載入失敗"); warn("[競爭者功能] " .. tostring(_G.PenguinOtherDiamondErr)) end
 end)
 
 _G.PenguinCompetitorDone = createBtn(_G.PenguinCompetitorScroll, 650, "完成", Color3.fromRGB(92, 65, 76), 38)
@@ -3092,31 +3116,6 @@ do
     refreshPresetList()
 end
 
-
--- ==================== 湊企鵝全皮膚（按下主頁按鈕後執行遠端腳本） ====================
-fullSkinButton.Activated:Connect(function()
-    if fullSkinButton:GetAttribute("Running") then
-        showToast("湊企鵝全皮膚已執行")
-        return
-    end
-    fullSkinButton:SetAttribute("Running", true)
-    fullSkinButton.Text = "湊企鵝全皮膚：載入中..."
-    local ok, err = pcall(function()
-        local source = game:HttpGet(FULL_SKIN_URL)
-        local run = loadstring(source)
-        if not run then error("loadstring無法編譯全皮膚腳本") end
-        run()
-    end)
-    if ok then
-        fullSkinButton.Text = "湊企鵝全皮膚：已執行"
-        showToast("湊企鵝全皮膚已執行")
-    else
-        fullSkinButton:SetAttribute("Running", false)
-        fullSkinButton.Text = "湊企鵝全皮膚"
-        warn("湊企鵝全皮膚執行失敗：" .. tostring(err))
-        showToast("湊企鵝全皮膚執行失敗，請查看主控台")
-    end
-end)
 
 -- ==================== 強力增加FPS（按下主頁按鈕後執行遠端腳本） ====================
 hardFpsButton.Activated:Connect(function()
