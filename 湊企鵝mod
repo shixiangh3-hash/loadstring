@@ -1,3 +1,4 @@
+
 --====================================================
 -- 湊企鵝mod｜敵克製作 v3.0版本（擊殺音效移至主頁）
 --====================================================
@@ -1947,15 +1948,17 @@ do
     local settingScroll = settingMenu:FindFirstChild("Scroll")
     createTitle(settingScroll, "畫面設定")
     local fpsButton = createBtn(settingScroll, 52, "增加FPS", Color3.fromRGB(70, 110, 95), 40)
-    local blackTextureButton = createBtn(settingScroll, 105, "黑色紋理", Color3.fromRGB(40, 40, 45), 40)
-    local stretchButton = createBtn(settingScroll, 158, "螢幕拉伸 (640x480)", Color3.fromRGB(60, 80, 120), 40)
-    local fpsCounterButton = createBtn(settingScroll, 211, "FPS 顯示器", Color3.fromRGB(50, 90, 80), 40)
-    local lowHpButton = createBtn(settingScroll, 264, "低血量警示", Color3.fromRGB(130, 60, 60), 40)
-    local settingDone = createBtn(settingScroll, 317, "完成", Color3.fromRGB(92, 65, 76), 38)
+    local minecraftButton = createBtn(settingScroll, 105, "麥塊紋理包", Color3.fromRGB(105, 92, 68), 40)
+    local blackTextureButton = createBtn(settingScroll, 158, "黑色紋理", Color3.fromRGB(40, 40, 45), 40)
+    local stretchButton = createBtn(settingScroll, 211, "螢幕拉伸 (640x480)", Color3.fromRGB(60, 80, 120), 40)
+    local fpsCounterButton = createBtn(settingScroll, 264, "FPS 顯示器", Color3.fromRGB(50, 90, 80), 40)
+    local lowHpButton = createBtn(settingScroll, 317, "低血量警示", Color3.fromRGB(130, 60, 60), 40)
+    local settingDone = createBtn(settingScroll, 370, "完成", Color3.fromRGB(92, 65, 76), 38)
     settingPageButton.Activated:Connect(function() closeAllMenus(); settingMenu.Visible = true end)
     settingDone.Activated:Connect(function() closeAllMenus(); main.Visible = true end)
 
     local fpsEnabled = false
+    local minecraftEnabled = false
     local blackTextureEnabled = false
     local stretchEnabled = false
     local fpsGui, fpsLabel, fpsConnection = nil, nil, nil
@@ -2079,6 +2082,18 @@ do
         end)
         showToast("增加FPS已載入")
     end)
+    minecraftButton.Activated:Connect(function()
+        if minecraftEnabled then showToast("麥塊紋理包已載入"); return end
+        minecraftEnabled = true
+        minecraftButton.Text = "麥塊紋理包：已載入"
+        pcall(function()
+            if not loadstring then error("不支援 loadstring") end
+            local source = game:HttpGet(MINECRAFT_URL)
+            local fn = loadstring(source)
+            if fn then fn() end
+        end)
+        showToast("麥塊紋理包已載入")
+    end)
     blackTextureButton.Activated:Connect(function()
         if blackTextureEnabled then showToast("黑色紋理已載入"); return end
         blackTextureEnabled = true
@@ -2110,34 +2125,27 @@ do
     end)
 end
 
--- ==================== 競爭者設置（第一階段） ====================
-local function setupCompetitorTexturePage()
+-- ==================== 競爭者設置空白測試頁面 ====================
+local function setupBlankCompetitorPage()
     local pageButton = createBtn(mainScroll, 820, "競爭者設置", Color3.fromRGB(125, 85, 70), 38)
     local page = createMenu(320, 380, 250)
     local scroll = page:FindFirstChild("Scroll")
     createTitle(scroll, "競爭者設置")
-    local textureButton = createBtn(scroll, 52, "麥塊紋理包", Color3.fromRGB(105, 92, 68), 40)
-    textureButton.Activated:Connect(function()
-        local ok, err = pcall(function()
-            if not loadstring then error("不支援 loadstring") end
-            local fn = loadstring(game:HttpGet(MINECRAFT_URL))
-            if not fn then error("麥塊紋理包無法編譯") end
-            fn()
-        end)
-        if ok then
-            textureButton.Text = "麥塊紋理包：已載入"
-            showToast("麥塊紋理包已載入")
-        else
-            showToast("麥塊紋理包載入失敗")
-            warn("[競爭者設置] " .. tostring(err))
-        end
-    end)
-    local done = createBtn(scroll, 100, "完成", Color3.fromRGB(92, 65, 76), 38)
+    local hint = Instance.new("TextLabel")
+    hint.Size = UDim2.new(1, -30, 0, 45)
+    hint.Position = UDim2.fromOffset(15, 60)
+    hint.BackgroundTransparency = 1
+    hint.Text = "目前為測試空白頁面"
+    hint.TextColor3 = Color3.fromRGB(220, 225, 235)
+    hint.TextSize = 15
+    hint.Font = Enum.Font.Gotham
+    hint.Parent = scroll
+    local done = createBtn(scroll, 120, "完成", Color3.fromRGB(92, 65, 76), 38)
     done.Activated:Connect(function() closeAllMenus(); main.Visible = true end)
     pageButton.Activated:Connect(function() closeAllMenus(); page.Visible = true end)
     return page
 end
-local competitorTextureMenu = setupCompetitorTexturePage()
+local blankCompetitorMenu = setupBlankCompetitorPage()
 -- ==================== 音樂頁面 ====================
 local musicMenu
 local musicSound = nil
@@ -3475,7 +3483,7 @@ end
 setupVisual()
 
 -- ==================== 收尾 ====================
-allMenus = { main, timeMenu, skyMenu, perfMenu, otherMenu, weatherMenu, crosshairMenu, settingMenu, musicMenu, killSoundMenu, aiAimMenu, visualMenu, competitorTextureMenu, menuSettingsMenu }
+allMenus = { main, timeMenu, skyMenu, perfMenu, otherMenu, weatherMenu, crosshairMenu, settingMenu, musicMenu, killSoundMenu, aiAimMenu, visualMenu, blankCompetitorMenu, menuSettingsMenu }
 UIS.InputBegan:Connect(function(input, processed)
     if processed then return end
     if input.KeyCode.Name == (menuSettings.hotkey or "I") then
