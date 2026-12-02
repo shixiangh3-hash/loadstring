@@ -1,4 +1,3 @@
-
 --====================================================
 -- 湊企鵝mod｜敵克製作 v3.0版本（擊殺音效移至主頁）
 --====================================================
@@ -2125,27 +2124,23 @@ do
     end)
 end
 
--- ==================== 競爭者設置空白測試頁面 ====================
-local function setupBlankCompetitorPage()
-    local pageButton = createBtn(mainScroll, 820, "競爭者設置", Color3.fromRGB(125, 85, 70), 38)
-    local page = createMenu(320, 380, 250)
-    local scroll = page:FindFirstChild("Scroll")
-    createTitle(scroll, "競爭者設置")
-    local hint = Instance.new("TextLabel")
-    hint.Size = UDim2.new(1, -30, 0, 45)
-    hint.Position = UDim2.fromOffset(15, 60)
-    hint.BackgroundTransparency = 1
-    hint.Text = "目前為測試空白頁面"
-    hint.TextColor3 = Color3.fromRGB(220, 225, 235)
-    hint.TextSize = 15
-    hint.Font = Enum.Font.Gotham
-    hint.Parent = scroll
-    local done = createBtn(scroll, 120, "完成", Color3.fromRGB(92, 65, 76), 38)
-    done.Activated:Connect(function() closeAllMenus(); main.Visible = true end)
-    pageButton.Activated:Connect(function() closeAllMenus(); page.Visible = true end)
-    return page
-end
-local blankCompetitorMenu = setupBlankCompetitorPage()
+-- ==================== 競爭者設置空白測試頁面（no-local） ====================
+_G.PenguinBlankCompetitorButton = createBtn(mainScroll, 820, "競爭者設置", Color3.fromRGB(125, 85, 70), 38)
+_G.PenguinBlankCompetitorMenu = createMenu(320, 380, 250)
+_G.PenguinBlankCompetitorScroll = _G.PenguinBlankCompetitorMenu:FindFirstChild("Scroll")
+createTitle(_G.PenguinBlankCompetitorScroll, "競爭者設置")
+_G.PenguinBlankCompetitorHint = Instance.new("TextLabel")
+_G.PenguinBlankCompetitorHint.Size = UDim2.new(1, -30, 0, 45)
+_G.PenguinBlankCompetitorHint.Position = UDim2.fromOffset(15, 60)
+_G.PenguinBlankCompetitorHint.BackgroundTransparency = 1
+_G.PenguinBlankCompetitorHint.Text = "目前為測試空白頁面"
+_G.PenguinBlankCompetitorHint.TextColor3 = Color3.fromRGB(220, 225, 235)
+_G.PenguinBlankCompetitorHint.TextSize = 15
+_G.PenguinBlankCompetitorHint.Font = Enum.Font.Gotham
+_G.PenguinBlankCompetitorHint.Parent = _G.PenguinBlankCompetitorScroll
+_G.PenguinBlankCompetitorDone = createBtn(_G.PenguinBlankCompetitorScroll, 120, "完成", Color3.fromRGB(92, 65, 76), 38)
+_G.PenguinBlankCompetitorDone.Activated:Connect(function() closeAllMenus(); main.Visible = true end)
+_G.PenguinBlankCompetitorButton.Activated:Connect(function() closeAllMenus(); _G.PenguinBlankCompetitorMenu.Visible = true end)
 -- ==================== 音樂頁面 ====================
 local musicMenu
 local musicSound = nil
@@ -3483,7 +3478,7 @@ end
 setupVisual()
 
 -- ==================== 收尾 ====================
-allMenus = { main, timeMenu, skyMenu, perfMenu, otherMenu, weatherMenu, crosshairMenu, settingMenu, musicMenu, killSoundMenu, aiAimMenu, visualMenu, blankCompetitorMenu, menuSettingsMenu }
+allMenus = { main, timeMenu, skyMenu, perfMenu, otherMenu, weatherMenu, crosshairMenu, settingMenu, musicMenu, killSoundMenu, aiAimMenu, visualMenu, _G.PenguinBlankCompetitorMenu, menuSettingsMenu }
 UIS.InputBegan:Connect(function(input, processed)
     if processed then return end
     if input.KeyCode.Name == (menuSettings.hotkey or "I") then
