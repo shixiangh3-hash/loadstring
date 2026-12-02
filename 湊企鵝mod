@@ -2310,7 +2310,7 @@ _G.PenguinBlackTextureButton.Activated:Connect(function()
         warn("[競爭者功能] " .. tostring(_G.PenguinBlackTextureErr))
     end
 end)
-_G.PenguinCompetitorDone = createBtn(_G.PenguinCompetitorScroll, 464, "完成", Color3.fromRGB(92, 65, 76), 38)
+_G.PenguinCompetitorDone = createBtn(_G.PenguinCompetitorScroll, 576, "完成", Color3.fromRGB(92, 65, 76), 38)
 _G.PenguinCompetitorDone.Visible = true
 _G.PenguinCompetitorDone.ZIndex = 1300
 _G.PenguinCompetitorDone.Activated:Connect(function() closeAllMenus(); main.Visible = true end)
