@@ -2211,6 +2211,31 @@ _G.PenguinSkinKeyAugButton.Activated:Connect(function()
     else _G.PenguinSkinKeyAugButton.Text = "key aug：載入失敗"; showToast("key aug 載入失敗"); warn("[競爭者功能] " .. tostring(_G.PenguinSkinKeyAugErr)) end
 end)
 
+_G.PenguinSkinDarkMatterButton = createBtn(_G.PenguinSkinPage, 234, "暗物質包裝", Color3.fromRGB(65, 65, 95), 40)
+_G.PenguinSkinDarkMatterButton.ZIndex = 1300
+_G.PenguinSkinDarkMatterButton.Activated:Connect(function()
+    _G.PenguinSkinDarkMatterOk, _G.PenguinSkinDarkMatterErr = pcall(function()
+        if not loadstring then error("不支援 loadstring") end
+        _G.PenguinSkinDarkMatterFn = loadstring(game:HttpGet("https://raw.githubusercontent.com/mizcanscripts/Test/refs/heads/main/darkmatter.lua"))
+        if not _G.PenguinSkinDarkMatterFn then error("暗物質包裝無法編譯") end
+        _G.PenguinSkinDarkMatterFn()
+    end)
+    if _G.PenguinSkinDarkMatterOk then _G.PenguinSkinDarkMatterButton.Text = "暗物質包裝：已載入"; showToast("暗物質包裝已載入")
+    else _G.PenguinSkinDarkMatterButton.Text = "暗物質包裝：載入失敗"; showToast("暗物質包裝載入失敗"); warn("[競爭者功能] " .. tostring(_G.PenguinSkinDarkMatterErr)) end
+end)
+_G.PenguinSkinGlassButton = createBtn(_G.PenguinSkinPage, 290, "玻璃包裝", Color3.fromRGB(75, 115, 135), 40)
+_G.PenguinSkinGlassButton.ZIndex = 1300
+_G.PenguinSkinGlassButton.Activated:Connect(function()
+    _G.PenguinSkinGlassOk, _G.PenguinSkinGlassErr = pcall(function()
+        if not loadstring then error("不支援 loadstring") end
+        _G.PenguinSkinGlassFn = loadstring(game:HttpGet("https://raw.githubusercontent.com/mizcanscripts/Test/refs/heads/main/luraph_0598fe85aebe.lua"))
+        if not _G.PenguinSkinGlassFn then error("玻璃包裝無法編譯") end
+        _G.PenguinSkinGlassFn()
+    end)
+    if _G.PenguinSkinGlassOk then _G.PenguinSkinGlassButton.Text = "玻璃包裝：已載入"; showToast("玻璃包裝已載入")
+    else _G.PenguinSkinGlassButton.Text = "玻璃包裝：載入失敗"; showToast("玻璃包裝載入失敗"); warn("[競爭者功能] " .. tostring(_G.PenguinSkinGlassErr)) end
+end)
+
 _G.PenguinTextureMinecraftButton = createBtn(_G.PenguinTexturePage, 60, "麥塊紋理包", Color3.fromRGB(105, 92, 68), 40)
 _G.PenguinTextureMinecraftButton.ZIndex = 1300
 _G.PenguinTextureMinecraftButton.Activated:Connect(function()
@@ -2272,6 +2297,19 @@ _G.PenguinTextureAngelButton.Activated:Connect(function()
     end)
     if _G.PenguinTextureAngelOk then _G.PenguinTextureAngelButton.Text = "天使翅膀紋理+晴空：已載入"; showToast("天使翅膀紋理功能已載入")
     else _G.PenguinTextureAngelButton.Text = "天使翅膀紋理：載入失敗"; showToast("天使翅膀紋理功能載入失敗"); warn("[競爭者功能] " .. tostring(_G.PenguinTextureAngelErr)) end
+end)
+
+_G.PenguinTextureSpiritButton = createBtn(_G.PenguinTexturePage, 340, "spirit", Color3.fromRGB(95, 75, 125), 40)
+_G.PenguinTextureSpiritButton.ZIndex = 1300
+_G.PenguinTextureSpiritButton.Activated:Connect(function()
+    _G.PenguinTextureSpiritOk, _G.PenguinTextureSpiritErr = pcall(function()
+        if not loadstring then error("不支援 loadstring") end
+        _G.PenguinTextureSpiritFn = loadstring(game:HttpGet("https://raw.githubusercontent.com/betterthanbefore0207767837-cyber/-spirit/refs/heads/main/%23spirit"))
+        if not _G.PenguinTextureSpiritFn then error("spirit 無法編譯") end
+        _G.PenguinTextureSpiritFn()
+    end)
+    if _G.PenguinTextureSpiritOk then _G.PenguinTextureSpiritButton.Text = "spirit：已載入"; showToast("spirit 已載入")
+    else _G.PenguinTextureSpiritButton.Text = "spirit：載入失敗"; showToast("spirit 載入失敗"); warn("[競爭者功能] " .. tostring(_G.PenguinTextureSpiritErr)) end
 end)
 
 _G.PenguinOtherNoHandsButton = createBtn(_G.PenguinOtherPage, 10, "無手", Color3.fromRGB(70, 100, 120), 40)
