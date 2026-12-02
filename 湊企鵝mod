@@ -1947,17 +1947,15 @@ do
     local settingScroll = settingMenu:FindFirstChild("Scroll")
     createTitle(settingScroll, "畫面設定")
     local fpsButton = createBtn(settingScroll, 52, "增加FPS", Color3.fromRGB(70, 110, 95), 40)
-    local minecraftButton = createBtn(settingScroll, 105, "麥塊紋理包", Color3.fromRGB(105, 92, 68), 40)
-    local blackTextureButton = createBtn(settingScroll, 158, "黑色紋理", Color3.fromRGB(40, 40, 45), 40)
-    local stretchButton = createBtn(settingScroll, 211, "螢幕拉伸 (640x480)", Color3.fromRGB(60, 80, 120), 40)
-    local fpsCounterButton = createBtn(settingScroll, 264, "FPS 顯示器", Color3.fromRGB(50, 90, 80), 40)
-    local lowHpButton = createBtn(settingScroll, 317, "低血量警示", Color3.fromRGB(130, 60, 60), 40)
-    local settingDone = createBtn(settingScroll, 370, "完成", Color3.fromRGB(92, 65, 76), 38)
+    local blackTextureButton = createBtn(settingScroll, 105, "黑色紋理", Color3.fromRGB(40, 40, 45), 40)
+    local stretchButton = createBtn(settingScroll, 158, "螢幕拉伸 (640x480)", Color3.fromRGB(60, 80, 120), 40)
+    local fpsCounterButton = createBtn(settingScroll, 211, "FPS 顯示器", Color3.fromRGB(50, 90, 80), 40)
+    local lowHpButton = createBtn(settingScroll, 264, "低血量警示", Color3.fromRGB(130, 60, 60), 40)
+    local settingDone = createBtn(settingScroll, 317, "完成", Color3.fromRGB(92, 65, 76), 38)
     settingPageButton.Activated:Connect(function() closeAllMenus(); settingMenu.Visible = true end)
     settingDone.Activated:Connect(function() closeAllMenus(); main.Visible = true end)
 
     local fpsEnabled = false
-    local minecraftEnabled = false
     local blackTextureEnabled = false
     local stretchEnabled = false
     local fpsGui, fpsLabel, fpsConnection = nil, nil, nil
@@ -2081,18 +2079,6 @@ do
         end)
         showToast("增加FPS已載入")
     end)
-    minecraftButton.Activated:Connect(function()
-        if minecraftEnabled then showToast("麥塊紋理包已載入"); return end
-        minecraftEnabled = true
-        minecraftButton.Text = "麥塊紋理包：已載入"
-        pcall(function()
-            if not loadstring then error("不支援 loadstring") end
-            local source = game:HttpGet(MINECRAFT_URL)
-            local fn = loadstring(source)
-            if fn then fn() end
-        end)
-        showToast("麥塊紋理包已載入")
-    end)
     blackTextureButton.Activated:Connect(function()
         if blackTextureEnabled then showToast("黑色紋理已載入"); return end
         blackTextureEnabled = true
@@ -2124,23 +2110,65 @@ do
     end)
 end
 
--- ==================== 競爭者設置空白測試頁面（no-local） ====================
-_G.PenguinBlankCompetitorButton = createBtn(mainScroll, 820, "競爭者設置", Color3.fromRGB(125, 85, 70), 38)
-_G.PenguinBlankCompetitorMenu = createMenu(320, 380, 250)
-_G.PenguinBlankCompetitorScroll = _G.PenguinBlankCompetitorMenu:FindFirstChild("Scroll")
-createTitle(_G.PenguinBlankCompetitorScroll, "競爭者設置")
-_G.PenguinBlankCompetitorHint = Instance.new("TextLabel")
-_G.PenguinBlankCompetitorHint.Size = UDim2.new(1, -30, 0, 45)
-_G.PenguinBlankCompetitorHint.Position = UDim2.fromOffset(15, 60)
-_G.PenguinBlankCompetitorHint.BackgroundTransparency = 1
-_G.PenguinBlankCompetitorHint.Text = "目前為測試空白頁面"
-_G.PenguinBlankCompetitorHint.TextColor3 = Color3.fromRGB(220, 225, 235)
-_G.PenguinBlankCompetitorHint.TextSize = 15
-_G.PenguinBlankCompetitorHint.Font = Enum.Font.Gotham
-_G.PenguinBlankCompetitorHint.Parent = _G.PenguinBlankCompetitorScroll
-_G.PenguinBlankCompetitorDone = createBtn(_G.PenguinBlankCompetitorScroll, 120, "完成", Color3.fromRGB(92, 65, 76), 38)
-_G.PenguinBlankCompetitorDone.Activated:Connect(function() closeAllMenus(); main.Visible = true end)
-_G.PenguinBlankCompetitorButton.Activated:Connect(function() closeAllMenus(); _G.PenguinBlankCompetitorMenu.Visible = true end)
+-- ==================== 競爭者設置（三項 no-local） ====================
+_G.PenguinCompetitorButton = createBtn(mainScroll, 820, "競爭者設置", Color3.fromRGB(125, 85, 70), 38)
+_G.PenguinCompetitorMenu = createMenu(320, 380, 360)
+_G.PenguinCompetitorScroll = _G.PenguinCompetitorMenu:FindFirstChild("Scroll")
+createTitle(_G.PenguinCompetitorScroll, "競爭者設置")
+_G.PenguinTextureButton = createBtn(_G.PenguinCompetitorScroll, 52, "麥塊紋理包", Color3.fromRGB(105, 92, 68), 40)
+_G.PenguinTextureButton.Activated:Connect(function()
+    _G.PenguinTextureOk, _G.PenguinTextureErr = pcall(function()
+        if not loadstring then error("不支援 loadstring") end
+        _G.PenguinTextureFn = loadstring(game:HttpGet(MINECRAFT_URL))
+        if not _G.PenguinTextureFn then error("麥塊紋理包無法編譯") end
+        _G.PenguinTextureFn()
+    end)
+    if _G.PenguinTextureOk then
+        _G.PenguinTextureButton.Text = "麥塊紋理包：已載入"
+        showToast("麥塊紋理包已載入")
+    else
+        _G.PenguinTextureButton.Text = "麥塊紋理包：載入失敗"
+        showToast("麥塊紋理包載入失敗")
+        warn("[競爭者設置] " .. tostring(_G.PenguinTextureErr))
+    end
+end)
+_G.PenguinKnifeButton = createBtn(_G.PenguinCompetitorScroll, 100, "麥塊小刀", Color3.fromRGB(95, 80, 125), 40)
+_G.PenguinKnifeButton.Activated:Connect(function()
+    _G.PenguinKnifeOk, _G.PenguinKnifeErr = pcall(function()
+        if not loadstring then error("不支援 loadstring") end
+        _G.PenguinKnifeFn = loadstring(game:HttpGet("https://raw.githubusercontent.com/betterthanbefore0207767837-cyber/Ggdddf/refs/heads/main/Craty%20knife"))
+        if not _G.PenguinKnifeFn then error("麥塊小刀無法編譯") end
+        _G.PenguinKnifeFn()
+    end)
+    if _G.PenguinKnifeOk then
+        _G.PenguinKnifeButton.Text = "麥塊小刀：已載入"
+        showToast("麥塊小刀已載入")
+    else
+        _G.PenguinKnifeButton.Text = "麥塊小刀：載入失敗"
+        showToast("麥塊小刀載入失敗")
+        warn("[競爭者設置] " .. tostring(_G.PenguinKnifeErr))
+    end
+end)
+_G.PenguinNoHandsButton = createBtn(_G.PenguinCompetitorScroll, 148, "無手", Color3.fromRGB(70, 100, 120), 40)
+_G.PenguinNoHandsButton.Activated:Connect(function()
+    _G.PenguinNoHandsOk, _G.PenguinNoHandsErr = pcall(function()
+        if not loadstring then error("不支援 loadstring") end
+        _G.PenguinNoHandsFn = loadstring(game:HttpGet("https://raw.githubusercontent.com/betterthanbefore0207767837-cyber/Rick/refs/heads/main/Ricyyy"))
+        if not _G.PenguinNoHandsFn then error("無手無法編譯") end
+        _G.PenguinNoHandsFn()
+    end)
+    if _G.PenguinNoHandsOk then
+        _G.PenguinNoHandsButton.Text = "無手：已載入"
+        showToast("無手已載入")
+    else
+        _G.PenguinNoHandsButton.Text = "無手：載入失敗"
+        showToast("無手載入失敗")
+        warn("[競爭者設置] " .. tostring(_G.PenguinNoHandsErr))
+    end
+end)
+_G.PenguinCompetitorDone = createBtn(_G.PenguinCompetitorScroll, 196, "完成", Color3.fromRGB(92, 65, 76), 38)
+_G.PenguinCompetitorDone.Activated:Connect(function() closeAllMenus(); main.Visible = true end)
+_G.PenguinCompetitorButton.Activated:Connect(function() closeAllMenus(); _G.PenguinCompetitorMenu.Visible = true end)
 -- ==================== 音樂頁面 ====================
 local musicMenu
 local musicSound = nil
@@ -3478,7 +3506,7 @@ end
 setupVisual()
 
 -- ==================== 收尾 ====================
-allMenus = { main, timeMenu, skyMenu, perfMenu, otherMenu, weatherMenu, crosshairMenu, settingMenu, musicMenu, killSoundMenu, aiAimMenu, visualMenu, _G.PenguinBlankCompetitorMenu, menuSettingsMenu }
+allMenus = { main, timeMenu, skyMenu, perfMenu, otherMenu, weatherMenu, crosshairMenu, settingMenu, musicMenu, killSoundMenu, aiAimMenu, visualMenu, _G.PenguinCompetitorMenu, menuSettingsMenu }
 UIS.InputBegan:Connect(function(input, processed)
     if processed then return end
     if input.KeyCode.Name == (menuSettings.hotkey or "I") then
