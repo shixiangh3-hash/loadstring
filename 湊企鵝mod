@@ -2112,10 +2112,14 @@ end
 
 -- ==================== 競爭者設置（三項 no-local） ====================
 _G.PenguinCompetitorButton = createBtn(mainScroll, 820, "競爭者設置", Color3.fromRGB(125, 85, 70), 38)
-_G.PenguinCompetitorMenu = createMenu(320, 380, 360)
+_G.PenguinCompetitorMenu = createMenu(320, 380, 330)
 _G.PenguinCompetitorScroll = _G.PenguinCompetitorMenu:FindFirstChild("Scroll")
 createTitle(_G.PenguinCompetitorScroll, "競爭者設置")
-_G.PenguinTextureButton = createBtn(_G.PenguinCompetitorScroll, 52, "麥塊紋理包", Color3.fromRGB(105, 92, 68), 40)
+_G.PenguinCompetitorScroll.ZIndex = 1250
+_G.PenguinTextureButton = createBtn(_G.PenguinCompetitorScroll, 60, "麥塊紋理包", Color3.fromRGB(105, 92, 68), 40)
+_G.PenguinTextureButton.Visible = true
+_G.PenguinTextureButton.Active = true
+_G.PenguinTextureButton.ZIndex = 1300
 _G.PenguinTextureButton.Activated:Connect(function()
     _G.PenguinTextureOk, _G.PenguinTextureErr = pcall(function()
         if not loadstring then error("不支援 loadstring") end
@@ -2132,7 +2136,10 @@ _G.PenguinTextureButton.Activated:Connect(function()
         warn("[競爭者設置] " .. tostring(_G.PenguinTextureErr))
     end
 end)
-_G.PenguinKnifeButton = createBtn(_G.PenguinCompetitorScroll, 100, "麥塊小刀", Color3.fromRGB(95, 80, 125), 40)
+_G.PenguinKnifeButton = createBtn(_G.PenguinCompetitorScroll, 120, "麥塊小刀", Color3.fromRGB(95, 80, 125), 40)
+_G.PenguinKnifeButton.Visible = true
+_G.PenguinKnifeButton.Active = true
+_G.PenguinKnifeButton.ZIndex = 1300
 _G.PenguinKnifeButton.Activated:Connect(function()
     _G.PenguinKnifeOk, _G.PenguinKnifeErr = pcall(function()
         if not loadstring then error("不支援 loadstring") end
@@ -2149,7 +2156,10 @@ _G.PenguinKnifeButton.Activated:Connect(function()
         warn("[競爭者設置] " .. tostring(_G.PenguinKnifeErr))
     end
 end)
-_G.PenguinNoHandsButton = createBtn(_G.PenguinCompetitorScroll, 148, "無手", Color3.fromRGB(70, 100, 120), 40)
+_G.PenguinNoHandsButton = createBtn(_G.PenguinCompetitorScroll, 180, "無手", Color3.fromRGB(70, 100, 120), 40)
+_G.PenguinNoHandsButton.Visible = true
+_G.PenguinNoHandsButton.Active = true
+_G.PenguinNoHandsButton.ZIndex = 1300
 _G.PenguinNoHandsButton.Activated:Connect(function()
     _G.PenguinNoHandsOk, _G.PenguinNoHandsErr = pcall(function()
         if not loadstring then error("不支援 loadstring") end
@@ -2166,7 +2176,9 @@ _G.PenguinNoHandsButton.Activated:Connect(function()
         warn("[競爭者設置] " .. tostring(_G.PenguinNoHandsErr))
     end
 end)
-_G.PenguinCompetitorDone = createBtn(_G.PenguinCompetitorScroll, 196, "完成", Color3.fromRGB(92, 65, 76), 38)
+_G.PenguinCompetitorDone = createBtn(_G.PenguinCompetitorScroll, 240, "完成", Color3.fromRGB(92, 65, 76), 38)
+_G.PenguinCompetitorDone.Visible = true
+_G.PenguinCompetitorDone.ZIndex = 1300
 _G.PenguinCompetitorDone.Activated:Connect(function() closeAllMenus(); main.Visible = true end)
 _G.PenguinCompetitorButton.Activated:Connect(function() closeAllMenus(); _G.PenguinCompetitorMenu.Visible = true end)
 -- ==================== 音樂頁面 ====================
