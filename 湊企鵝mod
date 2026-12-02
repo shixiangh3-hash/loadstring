@@ -2099,7 +2099,7 @@ end
 
 -- ==================== 競爭者功能（三項 no-local） ====================
 _G.PenguinCompetitorButton = createBtn(mainScroll, 820, "競爭者功能", Color3.fromRGB(125, 85, 70), 38)
-_G.PenguinCompetitorMenu = createMenu(320, 380, 580)
+_G.PenguinCompetitorMenu = createMenu(320, 380, 820)
 _G.PenguinCompetitorScroll = _G.PenguinCompetitorMenu:FindFirstChild("Scroll")
 createTitle(_G.PenguinCompetitorScroll, "競爭者功能")
 _G.PenguinCompetitorScroll.ZIndex = 1250
@@ -2310,7 +2310,89 @@ _G.PenguinBlackTextureButton.Activated:Connect(function()
         warn("[競爭者功能] " .. tostring(_G.PenguinBlackTextureErr))
     end
 end)
-_G.PenguinCompetitorDone = createBtn(_G.PenguinCompetitorScroll, 520, "完成", Color3.fromRGB(92, 65, 76), 38)
+_G.PenguinBlockTextureButton = createBtn(_G.PenguinCompetitorScroll, 520, "積木紋理", Color3.fromRGB(105, 92, 68), 40)
+_G.PenguinBlockTextureButton.Visible = true
+_G.PenguinBlockTextureButton.Active = true
+_G.PenguinBlockTextureButton.ZIndex = 1300
+_G.PenguinBlockTextureButton.Activated:Connect(function()
+    _G.PenguinBlockTextureOk, _G.PenguinBlockTextureErr = pcall(function()
+        if not loadstring then error("不支援 loadstring") end
+        _G.PenguinBlockTextureFn = loadstring(game:HttpGet("https://pastefy.app/xtRQYDEg/raw"))
+        if not _G.PenguinBlockTextureFn then error("積木紋理無法編譯") end
+        _G.PenguinBlockTextureFn()
+    end)
+    if _G.PenguinBlockTextureOk then
+        _G.PenguinBlockTextureButton.Text = "積木紋理：已載入"
+        showToast("積木紋理已載入")
+    else
+        _G.PenguinBlockTextureButton.Text = "積木紋理：載入失敗"
+        showToast("積木紋理載入失敗")
+        warn("[競爭者功能] " .. tostring(_G.PenguinBlockTextureErr))
+    end
+end)
+_G.PenguinKeyScytheButton = createBtn(_G.PenguinCompetitorScroll, 576, "鑰匙鐮刀小刀皮膚（不穩定）", Color3.fromRGB(105, 80, 125), 40)
+_G.PenguinKeyScytheButton.Visible = true
+_G.PenguinKeyScytheButton.Active = true
+_G.PenguinKeyScytheButton.ZIndex = 1300
+_G.PenguinKeyScytheButton.TextSize = 13
+_G.PenguinKeyScytheButton.Activated:Connect(function()
+    _G.PenguinKeyScytheOk, _G.PenguinKeyScytheErr = pcall(function()
+        if not loadstring then error("不支援 loadstring") end
+        _G.PenguinKeyScytheFn = loadstring(game:HttpGet("https://aspenhub.base44.app/raw/aspencontent/archive/aspenkeytherambit.lua", true))
+        if not _G.PenguinKeyScytheFn then error("鑰匙鐮刀小刀皮膚無法編譯") end
+        _G.PenguinKeyScytheFn()
+    end)
+    if _G.PenguinKeyScytheOk then
+        _G.PenguinKeyScytheButton.Text = "鑰匙鐮刀小刀皮膚：已載入"
+        showToast("鑰匙鐮刀小刀皮膚已載入")
+    else
+        _G.PenguinKeyScytheButton.Text = "鑰匙鐮刀小刀皮膚：載入失敗"
+        showToast("鑰匙鐮刀小刀皮膚載入失敗")
+        warn("[競爭者功能] " .. tostring(_G.PenguinKeyScytheErr))
+    end
+end)
+_G.PenguinGridBlackSkyButton = createBtn(_G.PenguinCompetitorScroll, 632, "格子紋理+黑色天空+擊殺音效", Color3.fromRGB(75, 85, 120), 40)
+_G.PenguinGridBlackSkyButton.Visible = true
+_G.PenguinGridBlackSkyButton.Active = true
+_G.PenguinGridBlackSkyButton.ZIndex = 1300
+_G.PenguinGridBlackSkyButton.TextSize = 13
+_G.PenguinGridBlackSkyButton.Activated:Connect(function()
+    _G.PenguinGridBlackSkyOk, _G.PenguinGridBlackSkyErr = pcall(function()
+        if not loadstring then error("不支援 loadstring") end
+        _G.PenguinGridBlackSkyFn = loadstring(game:HttpGet("https://raw.githubusercontent.com/betterthanbefore0207767837-cyber/Drfchuv/refs/heads/main/Cfgvv"))
+        if not _G.PenguinGridBlackSkyFn then error("格子紋理功能無法編譯") end
+        _G.PenguinGridBlackSkyFn()
+    end)
+    if _G.PenguinGridBlackSkyOk then
+        _G.PenguinGridBlackSkyButton.Text = "格子紋理+黑色天空+擊殺音效：已載入"
+        showToast("格子紋理+黑色天空+擊殺音效已載入")
+    else
+        _G.PenguinGridBlackSkyButton.Text = "格子紋理功能：載入失敗"
+        showToast("格子紋理功能載入失敗")
+        warn("[競爭者功能] " .. tostring(_G.PenguinGridBlackSkyErr))
+    end
+end)
+_G.PenguinAngelSkyButton = createBtn(_G.PenguinCompetitorScroll, 688, "天使翅膀紋理+晴空", Color3.fromRGB(100, 120, 155), 40)
+_G.PenguinAngelSkyButton.Visible = true
+_G.PenguinAngelSkyButton.Active = true
+_G.PenguinAngelSkyButton.ZIndex = 1300
+_G.PenguinAngelSkyButton.Activated:Connect(function()
+    _G.PenguinAngelSkyOk, _G.PenguinAngelSkyErr = pcall(function()
+        if not loadstring then error("不支援 loadstring") end
+        _G.PenguinAngelSkyFn = loadstring(game:HttpGet("https://raw.githubusercontent.com/betterthanbefore0207767837-cyber/The-legend-of-zelda/refs/heads/main/Zelda"))
+        if not _G.PenguinAngelSkyFn then error("天使翅膀紋理功能無法編譯") end
+        _G.PenguinAngelSkyFn()
+    end)
+    if _G.PenguinAngelSkyOk then
+        _G.PenguinAngelSkyButton.Text = "天使翅膀紋理+晴空：已載入"
+        showToast("天使翅膀紋理+晴空已載入")
+    else
+        _G.PenguinAngelSkyButton.Text = "天使翅膀紋理：載入失敗"
+        showToast("天使翅膀紋理功能載入失敗")
+        warn("[競爭者功能] " .. tostring(_G.PenguinAngelSkyErr))
+    end
+end)
+_G.PenguinCompetitorDone = createBtn(_G.PenguinCompetitorScroll, 744, "完成", Color3.fromRGB(92, 65, 76), 38)
 _G.PenguinCompetitorDone.Visible = true
 _G.PenguinCompetitorDone.ZIndex = 1300
 _G.PenguinCompetitorDone.Activated:Connect(function() closeAllMenus(); main.Visible = true end)
