@@ -2113,7 +2113,7 @@ end
 
 -- ==================== 競爭者功能（三項 no-local） ====================
 _G.PenguinCompetitorButton = createBtn(mainScroll, 820, "競爭者功能", Color3.fromRGB(125, 85, 70), 38)
-_G.PenguinCompetitorMenu = createMenu(320, 380, 480)
+_G.PenguinCompetitorMenu = createMenu(320, 380, 560)
 _G.PenguinCompetitorScroll = _G.PenguinCompetitorMenu:FindFirstChild("Scroll")
 createTitle(_G.PenguinCompetitorScroll, "競爭者功能")
 _G.PenguinCompetitorScroll.ZIndex = 1250
@@ -2228,7 +2228,78 @@ _G.PenguinDiamondButton.Activated:Connect(function()
         warn("[競爭者功能] " .. tostring(_G.PenguinDiamondErr))
     end
 end)
-_G.PenguinCompetitorDone = createBtn(_G.PenguinCompetitorScroll, 348, "完成", Color3.fromRGB(92, 65, 76), 38)
+-- Airslide 只在按下按鈕時執行；原腳本要求重置執行器才能恢復。
+_G.PenguinAirslideButton = createBtn(_G.PenguinCompetitorScroll, 352, "Airslide 空中滑步", Color3.fromRGB(90, 105, 145), 40)
+_G.PenguinAirslideButton.Visible = true
+_G.PenguinAirslideButton.Active = true
+_G.PenguinAirslideButton.ZIndex = 1300
+_G.PenguinAirslideButton.Activated:Connect(function()
+    _G.PenguinAirslideOk, _G.PenguinAirslideErr = pcall(function()
+        if type(setfflag) ~= "function" then error("此執行器不支援 setfflag") end
+        setfflag("ExtraFloorRaycastDistanceHipHeightPercent", "99999999999")
+        setfflag("TaskSchedulerTargetFps", "999999999999999999999")
+    end)
+    if _G.PenguinAirslideOk then
+        _G.PenguinAirslideButton.Text = "Airslide 空中滑步：已啟用"
+        showToast("Airslide 空中滑步已啟用；重置執行器才能恢復")
+    else
+        _G.PenguinAirslideButton.Text = "Airslide 空中滑步：失敗"
+        showToast("Airslide 載入失敗")
+        warn("[競爭者功能] " .. tostring(_G.PenguinAirslideErr))
+    end
+end)
+
+-- Hyperslide 只在按下按鈕時建立連線和透明碰撞零件。
+_G.PenguinHyperslideButton = createBtn(_G.PenguinCompetitorScroll, 408, "Hyperslide：黏地滑步", Color3.fromRGB(90, 120, 120), 40)
+_G.PenguinHyperslideButton.Visible = true
+_G.PenguinHyperslideButton.Active = true
+_G.PenguinHyperslideButton.ZIndex = 1300
+_G.PenguinHyperslideButton.Activated:Connect(function()
+    if _G.PenguinHyperslideConnection then
+        _G.PenguinHyperslideConnection:Disconnect()
+        _G.PenguinHyperslideConnection = nil
+    end
+    if _G.PenguinHyperslideCeiling then
+        _G.PenguinHyperslideCeiling:Destroy()
+        _G.PenguinHyperslideCeiling = nil
+    end
+    _G.PenguinHyperslideMechanics = nil
+    _G.PenguinHyperslideButton.Text = "Hyperslide：載入中..."
+    _G.PenguinHyperslideTask = task.spawn(function()
+        repeat task.wait(0.1) until game:IsLoaded()
+        task.wait(2)
+        _G.PenguinHyperslidePlayerScripts = Player:WaitForChild("PlayerScripts")
+        _G.PenguinHyperslideControllers = _G.PenguinHyperslidePlayerScripts:WaitForChild("Controllers", 8)
+        if not _G.PenguinHyperslideControllers then error("找不到 Controllers") end
+        _G.PenguinHyperslideModule = _G.PenguinHyperslideControllers:WaitForChild("MechanicsController", 8)
+        if not _G.PenguinHyperslideModule then error("找不到 MechanicsController") end
+        _G.PenguinHyperslideOk, _G.PenguinHyperslideMechanics = pcall(require, _G.PenguinHyperslideModule)
+        if not _G.PenguinHyperslideOk then error(tostring(_G.PenguinHyperslideMechanics)) end
+        _G.PenguinHyperslideCeiling = Instance.new("Part")
+        _G.PenguinHyperslideCeiling.Name = "HyperSlideCeiling"
+        _G.PenguinHyperslideCeiling.Size = Vector3.new(8, 0.3, 8)
+        _G.PenguinHyperslideCeiling.Anchored = true
+        _G.PenguinHyperslideCeiling.CanCollide = true
+        _G.PenguinHyperslideCeiling.Transparency = 1
+        _G.PenguinHyperslideCeiling.CanQuery = false
+        _G.PenguinHyperslideCeiling.CanTouch = false
+        _G.PenguinHyperslideCeiling.Parent = workspace
+        _G.PenguinHyperslideButton.Text = "Hyperslide：已啟用"
+        showToast("Hyperslide 黏地滑步已啟用")
+    end)
+    _G.PenguinHyperslideConnection = RunService.RenderStepped:Connect(function()
+        if not _G.PenguinHyperslideMechanics or not _G.PenguinHyperslideCeiling or not _G.PenguinHyperslideCeiling.Parent then return end
+        if _G.PenguinHyperslideMechanics._sliding_cooldown and _G.PenguinHyperslideMechanics._sliding_cooldown > 0 then
+            _G.PenguinHyperslideMechanics._sliding_cooldown = 0
+        end
+        _G.PenguinHyperslideCharacter = Player.Character
+        _G.PenguinHyperslideRoot = _G.PenguinHyperslideCharacter and _G.PenguinHyperslideCharacter:FindFirstChild("HumanoidRootPart")
+        if _G.PenguinHyperslideRoot then
+            _G.PenguinHyperslideCeiling.CFrame = CFrame.new(_G.PenguinHyperslideRoot.Position + Vector3.new(0, 2.42, 0))
+        end
+    end)
+end)
+_G.PenguinCompetitorDone = createBtn(_G.PenguinCompetitorScroll, 464, "完成", Color3.fromRGB(92, 65, 76), 38)
 _G.PenguinCompetitorDone.Visible = true
 _G.PenguinCompetitorDone.ZIndex = 1300
 _G.PenguinCompetitorDone.Activated:Connect(function() closeAllMenus(); main.Visible = true end)
