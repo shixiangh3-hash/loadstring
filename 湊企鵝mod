@@ -2111,13 +2111,24 @@ do
     end)
 end
 
--- ==================== 競爭者設置（三項 no-local） ====================
-_G.PenguinCompetitorButton = createBtn(mainScroll, 820, "競爭者設置", Color3.fromRGB(125, 85, 70), 38)
-_G.PenguinCompetitorMenu = createMenu(320, 380, 430)
+-- ==================== 競爭者功能（三項 no-local） ====================
+_G.PenguinCompetitorButton = createBtn(mainScroll, 820, "競爭者功能", Color3.fromRGB(125, 85, 70), 38)
+_G.PenguinCompetitorMenu = createMenu(320, 380, 480)
 _G.PenguinCompetitorScroll = _G.PenguinCompetitorMenu:FindFirstChild("Scroll")
-createTitle(_G.PenguinCompetitorScroll, "競爭者設置")
+createTitle(_G.PenguinCompetitorScroll, "競爭者功能")
 _G.PenguinCompetitorScroll.ZIndex = 1250
-_G.PenguinTextureButton = createBtn(_G.PenguinCompetitorScroll, 60, "麥塊紋理包", Color3.fromRGB(105, 92, 68), 40)
+_G.PenguinCompetitorNotice = Instance.new("TextLabel")
+_G.PenguinCompetitorNotice.Size = UDim2.new(1, -30, 0, 32)
+_G.PenguinCompetitorNotice.Position = UDim2.fromOffset(15, 48)
+_G.PenguinCompetitorNotice.BackgroundTransparency = 1
+_G.PenguinCompetitorNotice.Text = "注意：這裡功能可能需要重生或重進遊戲才能恢復"
+_G.PenguinCompetitorNotice.TextColor3 = Color3.fromRGB(255, 205, 105)
+_G.PenguinCompetitorNotice.TextSize = 13
+_G.PenguinCompetitorNotice.Font = Enum.Font.GothamBold
+_G.PenguinCompetitorNotice.TextWrapped = true
+_G.PenguinCompetitorNotice.ZIndex = 1300
+_G.PenguinCompetitorNotice.Parent = _G.PenguinCompetitorScroll
+_G.PenguinTextureButton = createBtn(_G.PenguinCompetitorScroll, 88, "麥塊紋理包", Color3.fromRGB(105, 92, 68), 40)
 _G.PenguinTextureButton.Visible = true
 _G.PenguinTextureButton.Active = true
 _G.PenguinTextureButton.ZIndex = 1300
@@ -2134,10 +2145,10 @@ _G.PenguinTextureButton.Activated:Connect(function()
     else
         _G.PenguinTextureButton.Text = "麥塊紋理包：載入失敗"
         showToast("麥塊紋理包載入失敗")
-        warn("[競爭者設置] " .. tostring(_G.PenguinTextureErr))
+        warn("[競爭者功能] " .. tostring(_G.PenguinTextureErr))
     end
 end)
-_G.PenguinKnifeButton = createBtn(_G.PenguinCompetitorScroll, 120, "麥塊小刀", Color3.fromRGB(95, 80, 125), 40)
+_G.PenguinKnifeButton = createBtn(_G.PenguinCompetitorScroll, 140, "麥塊小刀", Color3.fromRGB(95, 80, 125), 40)
 _G.PenguinKnifeButton.Visible = true
 _G.PenguinKnifeButton.Active = true
 _G.PenguinKnifeButton.ZIndex = 1300
@@ -2154,10 +2165,10 @@ _G.PenguinKnifeButton.Activated:Connect(function()
     else
         _G.PenguinKnifeButton.Text = "麥塊小刀：載入失敗"
         showToast("麥塊小刀載入失敗")
-        warn("[競爭者設置] " .. tostring(_G.PenguinKnifeErr))
+        warn("[競爭者功能] " .. tostring(_G.PenguinKnifeErr))
     end
 end)
-_G.PenguinNoHandsButton = createBtn(_G.PenguinCompetitorScroll, 180, "無手", Color3.fromRGB(70, 100, 120), 40)
+_G.PenguinNoHandsButton = createBtn(_G.PenguinCompetitorScroll, 192, "無手", Color3.fromRGB(70, 100, 120), 40)
 _G.PenguinNoHandsButton.Visible = true
 _G.PenguinNoHandsButton.Active = true
 _G.PenguinNoHandsButton.ZIndex = 1300
@@ -2174,10 +2185,10 @@ _G.PenguinNoHandsButton.Activated:Connect(function()
     else
         _G.PenguinNoHandsButton.Text = "無手：載入失敗"
         showToast("無手載入失敗")
-        warn("[競爭者設置] " .. tostring(_G.PenguinNoHandsErr))
+        warn("[競爭者功能] " .. tostring(_G.PenguinNoHandsErr))
     end
 end)
-_G.PenguinValHandsButton = createBtn(_G.PenguinCompetitorScroll, 240, "特展英豪手", Color3.fromRGB(80, 115, 95), 40)
+_G.PenguinValHandsButton = createBtn(_G.PenguinCompetitorScroll, 244, "特展英豪手", Color3.fromRGB(80, 115, 95), 40)
 _G.PenguinValHandsButton.Visible = true
 _G.PenguinValHandsButton.Active = true
 _G.PenguinValHandsButton.ZIndex = 1300
@@ -2194,10 +2205,10 @@ _G.PenguinValHandsButton.Activated:Connect(function()
     else
         _G.PenguinValHandsButton.Text = "特展英豪手：載入失敗"
         showToast("特展英豪手載入失敗")
-        warn("[競爭者設置] " .. tostring(_G.PenguinValHandsErr))
+        warn("[競爭者功能] " .. tostring(_G.PenguinValHandsErr))
     end
 end)
-_G.PenguinDiamondButton = createBtn(_G.PenguinCompetitorScroll, 300, "鑽石擊殺特效", Color3.fromRGB(100, 80, 135), 40)
+_G.PenguinDiamondButton = createBtn(_G.PenguinCompetitorScroll, 296, "鑽石擊殺特效", Color3.fromRGB(100, 80, 135), 40)
 _G.PenguinDiamondButton.Visible = true
 _G.PenguinDiamondButton.Active = true
 _G.PenguinDiamondButton.ZIndex = 1300
@@ -2214,10 +2225,10 @@ _G.PenguinDiamondButton.Activated:Connect(function()
     else
         _G.PenguinDiamondButton.Text = "鑽石擊殺特效：載入失敗"
         showToast("鑽石擊殺特效載入失敗")
-        warn("[競爭者設置] " .. tostring(_G.PenguinDiamondErr))
+        warn("[競爭者功能] " .. tostring(_G.PenguinDiamondErr))
     end
 end)
-_G.PenguinCompetitorDone = createBtn(_G.PenguinCompetitorScroll, 360, "完成", Color3.fromRGB(92, 65, 76), 38)
+_G.PenguinCompetitorDone = createBtn(_G.PenguinCompetitorScroll, 348, "完成", Color3.fromRGB(92, 65, 76), 38)
 _G.PenguinCompetitorDone.Visible = true
 _G.PenguinCompetitorDone.ZIndex = 1300
 _G.PenguinCompetitorDone.Activated:Connect(function() closeAllMenus(); main.Visible = true end)
