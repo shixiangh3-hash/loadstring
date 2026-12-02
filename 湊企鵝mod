@@ -2099,7 +2099,7 @@ end
 
 -- ==================== 競爭者功能（三項 no-local） ====================
 _G.PenguinCompetitorButton = createBtn(mainScroll, 820, "競爭者功能", Color3.fromRGB(125, 85, 70), 38)
-_G.PenguinCompetitorMenu = createMenu(320, 380, 650)
+_G.PenguinCompetitorMenu = createMenu(320, 380, 580)
 _G.PenguinCompetitorScroll = _G.PenguinCompetitorMenu:FindFirstChild("Scroll")
 createTitle(_G.PenguinCompetitorScroll, "競爭者功能")
 _G.PenguinCompetitorScroll.ZIndex = 1250
@@ -2285,7 +2285,7 @@ _G.PenguinHyperslideButton.Activated:Connect(function()
         end
     end)
 end)
-_G.PenguinBlackTextureButton = createBtn(_G.PenguinCompetitorScroll, 520, "黑色紋理", Color3.fromRGB(40, 40, 45), 40)
+_G.PenguinBlackTextureButton = createBtn(_G.PenguinCompetitorScroll, 464, "黑色紋理", Color3.fromRGB(40, 40, 45), 40)
 _G.PenguinBlackTextureButton.Visible = true
 _G.PenguinBlackTextureButton.Active = true
 _G.PenguinBlackTextureButton.ZIndex = 1300
@@ -2310,7 +2310,7 @@ _G.PenguinBlackTextureButton.Activated:Connect(function()
         warn("[競爭者功能] " .. tostring(_G.PenguinBlackTextureErr))
     end
 end)
-_G.PenguinCompetitorDone = createBtn(_G.PenguinCompetitorScroll, 576, "完成", Color3.fromRGB(92, 65, 76), 38)
+_G.PenguinCompetitorDone = createBtn(_G.PenguinCompetitorScroll, 520, "完成", Color3.fromRGB(92, 65, 76), 38)
 _G.PenguinCompetitorDone.Visible = true
 _G.PenguinCompetitorDone.ZIndex = 1300
 _G.PenguinCompetitorDone.Activated:Connect(function() closeAllMenus(); main.Visible = true end)
