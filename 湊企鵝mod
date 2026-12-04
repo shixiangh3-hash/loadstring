@@ -3727,7 +3727,7 @@ end
 setupVisual()
 
 -- ==================== 啟動後更新日誌 ====================
-_G.PenguinUpdateLogFile = "PenguinMod_HideUpdateLog.json"
+_G.PenguinUpdateLogFile = "PenguinMod_HideUpdateLog_v2.json"
 _G.PenguinUpdateLogHidden = false
 pcall(function()
     if readfile and isfile and isfile(_G.PenguinUpdateLogFile) then
@@ -3838,7 +3838,7 @@ _G.PenguinShowUpdateLog = function()
     _G.PenguinUpdateLogClose.Activated:Connect(function() if _G.PenguinUpdateLogGui then _G.PenguinUpdateLogGui:Destroy(); _G.PenguinUpdateLogGui = nil end end)
 end
 
-task.delay(3.85, function() _G.PenguinShowUpdateLog() end)
+task.delay(4.2, function() _G.PenguinShowUpdateLog() end)
 
 -- ==================== 收尾 ====================
 allMenus = { main, timeMenu, skyMenu, perfMenu, otherMenu, weatherMenu, crosshairMenu, settingMenu, musicMenu, killSoundMenu, aiAimMenu, visualMenu, _G.PenguinCompetitorMenu, menuSettingsMenu }
