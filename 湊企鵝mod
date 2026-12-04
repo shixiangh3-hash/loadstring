@@ -2096,7 +2096,7 @@ do
 end
 
 -- ==================== 競爭者功能：分類頁面（no-local） ====================
-_G.PenguinCompetitorButton = createBtn(mainScroll, 820, "競爭者功能", Color3.fromRGB(125, 85, 70), 38)
+_G.PenguinCompetitorButton = createBtn(mainScroll, 770, "競爭者功能", Color3.fromRGB(125, 85, 70), 38)
 _G.PenguinCompetitorMenu = createMenu(320, 380, 720)
 _G.PenguinCompetitorScroll = _G.PenguinCompetitorMenu:FindFirstChild("Scroll")
 createTitle(_G.PenguinCompetitorScroll, "競爭者功能")
@@ -2743,7 +2743,7 @@ end
 
 local menuSettingsMenu
 do
-    local menuSettingsButton = createBtn(mainScroll, 865, "選單設定", Color3.fromRGB(75, 95, 135), 38)
+    local menuSettingsButton = createBtn(mainScroll, 815, "選單設定", Color3.fromRGB(75, 95, 135), 38)
 
     menuSettingsMenu = createMenu(320, 380, 620)
     local menuSettingsScroll = menuSettingsMenu:FindFirstChild("Scroll")
@@ -3725,6 +3725,120 @@ local function setupVisual()
     end
 end
 setupVisual()
+
+-- ==================== 啟動後更新日誌 ====================
+_G.PenguinUpdateLogFile = "PenguinMod_HideUpdateLog.json"
+_G.PenguinUpdateLogHidden = false
+pcall(function()
+    if readfile and isfile and isfile(_G.PenguinUpdateLogFile) then
+        local saved = game:GetService("HttpService"):JSONDecode(readfile(_G.PenguinUpdateLogFile))
+        _G.PenguinUpdateLogHidden = saved and saved.hidden == true
+    end
+end)
+_G.PenguinSaveUpdateLogHidden = function()
+    pcall(function()
+        if writefile then writefile(_G.PenguinUpdateLogFile, game:GetService("HttpService"):JSONEncode({hidden = true})) end
+    end)
+end
+_G.PenguinShowUpdateLog = function()
+    if _G.PenguinUpdateLogHidden then return end
+    _G.PenguinUpdateLogGui = Instance.new("ScreenGui")
+    _G.PenguinUpdateLogGui.Name = PREFIX .. "UpdateLog"
+    _G.PenguinUpdateLogGui.ResetOnSpawn = false
+    _G.PenguinUpdateLogGui.IgnoreGuiInset = true
+    _G.PenguinUpdateLogGui.DisplayOrder = 4000000
+    _G.PenguinUpdateLogGui.Parent = gui
+    _G.PenguinUpdateLogDim = Instance.new("Frame")
+    _G.PenguinUpdateLogDim.Size = UDim2.fromScale(1, 1)
+    _G.PenguinUpdateLogDim.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+    _G.PenguinUpdateLogDim.BackgroundTransparency = 0.38
+    _G.PenguinUpdateLogDim.ZIndex = 4000
+    _G.PenguinUpdateLogDim.Parent = _G.PenguinUpdateLogGui
+    _G.PenguinUpdateLogBox = Instance.new("Frame")
+    _G.PenguinUpdateLogBox.Size = UDim2.fromOffset(304, 520)
+    _G.PenguinUpdateLogBox.Position = UDim2.new(0.5, -152, 0.5, -260)
+    _G.PenguinUpdateLogBox.BackgroundColor3 = Color3.fromRGB(24, 27, 39)
+    _G.PenguinUpdateLogBox.ZIndex = 4010
+    _G.PenguinUpdateLogBox.Parent = _G.PenguinUpdateLogGui
+    Instance.new("UICorner", _G.PenguinUpdateLogBox).CornerRadius = UDim.new(0, 16)
+    addRGBStroke(_G.PenguinUpdateLogBox, 2)
+    _G.PenguinUpdateLogTitle = Instance.new("TextLabel")
+    _G.PenguinUpdateLogTitle.Size = UDim2.new(1, -58, 0, 42)
+    _G.PenguinUpdateLogTitle.Position = UDim2.fromOffset(18, 14)
+    _G.PenguinUpdateLogTitle.BackgroundTransparency = 1
+    _G.PenguinUpdateLogTitle.Text = "歡迎來到湊企鵝mod！"
+    _G.PenguinUpdateLogTitle.TextColor3 = Color3.fromRGB(230, 215, 145)
+    _G.PenguinUpdateLogTitle.TextSize = 21
+    _G.PenguinUpdateLogTitle.Font = Enum.Font.GothamBold
+    _G.PenguinUpdateLogTitle.TextXAlignment = Enum.TextXAlignment.Left
+    _G.PenguinUpdateLogTitle.ZIndex = 4020
+    _G.PenguinUpdateLogTitle.Parent = _G.PenguinUpdateLogBox
+    _G.PenguinUpdateLogClose = Instance.new("TextButton")
+    _G.PenguinUpdateLogClose.Size = UDim2.fromOffset(38, 38)
+    _G.PenguinUpdateLogClose.Position = UDim2.new(1, -46, 0, 10)
+    _G.PenguinUpdateLogClose.BackgroundColor3 = Color3.fromRGB(145, 65, 72)
+    _G.PenguinUpdateLogClose.Text = "×"
+    _G.PenguinUpdateLogClose.TextColor3 = Color3.fromRGB(255, 255, 255)
+    _G.PenguinUpdateLogClose.TextSize = 26
+    _G.PenguinUpdateLogClose.Font = Enum.Font.GothamBold
+    _G.PenguinUpdateLogClose.ZIndex = 4020
+    _G.PenguinUpdateLogClose.Parent = _G.PenguinUpdateLogBox
+    Instance.new("UICorner", _G.PenguinUpdateLogClose).CornerRadius = UDim.new(0, 10)
+    _G.PenguinUpdateLogHeading = Instance.new("TextLabel")
+    _G.PenguinUpdateLogHeading.Size = UDim2.new(1, -36, 0, 30)
+    _G.PenguinUpdateLogHeading.Position = UDim2.fromOffset(18, 62)
+    _G.PenguinUpdateLogHeading.BackgroundTransparency = 1
+    _G.PenguinUpdateLogHeading.Text = "更新日誌"
+    _G.PenguinUpdateLogHeading.TextColor3 = Color3.fromRGB(160, 205, 255)
+    _G.PenguinUpdateLogHeading.TextSize = 18
+    _G.PenguinUpdateLogHeading.Font = Enum.Font.GothamBold
+    _G.PenguinUpdateLogHeading.TextXAlignment = Enum.TextXAlignment.Left
+    _G.PenguinUpdateLogHeading.ZIndex = 4020
+    _G.PenguinUpdateLogHeading.Parent = _G.PenguinUpdateLogBox
+    _G.PenguinUpdateLogText = Instance.new("TextLabel")
+    _G.PenguinUpdateLogText.Size = UDim2.new(1, -36, 0, 335)
+    _G.PenguinUpdateLogText.Position = UDim2.fromOffset(18, 98)
+    _G.PenguinUpdateLogText.BackgroundTransparency = 1
+    _G.PenguinUpdateLogText.Text = "競爭者功能已重新分類：\n\n皮膚\n・麥塊小刀\n・鑰匙鐮刀小刀皮膚（不穩定）\n・arch keyper、key aug\n・暗物質包裝、玻璃包裝\n・湊企鵝全皮膚（Skin Changer）\n\n紋理包\n・麥塊、黑色、積木、spirit\n・格子紋理＋黑色天空＋擊殺音效\n・天使翅膀紋理＋晴空\n\n其他\n・無手、特戰英豪手\n・Airslide、Hyperslide\n・鑽石擊殺特效"
+    _G.PenguinUpdateLogText.TextColor3 = Color3.fromRGB(225, 230, 240)
+    _G.PenguinUpdateLogText.TextSize = 14
+    _G.PenguinUpdateLogText.Font = Enum.Font.Gotham
+    _G.PenguinUpdateLogText.TextWrapped = true
+    _G.PenguinUpdateLogText.TextXAlignment = Enum.TextXAlignment.Left
+    _G.PenguinUpdateLogText.TextYAlignment = Enum.TextYAlignment.Top
+    _G.PenguinUpdateLogText.ZIndex = 4020
+    _G.PenguinUpdateLogText.Parent = _G.PenguinUpdateLogBox
+    _G.PenguinUpdateLogCheck = Instance.new("TextButton")
+    _G.PenguinUpdateLogCheck.Size = UDim2.fromOffset(28, 28)
+    _G.PenguinUpdateLogCheck.Position = UDim2.fromOffset(18, 452)
+    _G.PenguinUpdateLogCheck.BackgroundColor3 = Color3.fromRGB(55, 65, 85)
+    _G.PenguinUpdateLogCheck.Text = ""
+    _G.PenguinUpdateLogCheck.ZIndex = 4020
+    _G.PenguinUpdateLogCheck.Parent = _G.PenguinUpdateLogBox
+    Instance.new("UICorner", _G.PenguinUpdateLogCheck).CornerRadius = UDim.new(0, 6)
+    _G.PenguinUpdateLogNoMore = Instance.new("TextLabel")
+    _G.PenguinUpdateLogNoMore.Size = UDim2.new(1, -62, 0, 28)
+    _G.PenguinUpdateLogNoMore.Position = UDim2.fromOffset(54, 452)
+    _G.PenguinUpdateLogNoMore.BackgroundTransparency = 1
+    _G.PenguinUpdateLogNoMore.Text = "不要再顯示"
+    _G.PenguinUpdateLogNoMore.TextColor3 = Color3.fromRGB(225, 230, 240)
+    _G.PenguinUpdateLogNoMore.TextSize = 14
+    _G.PenguinUpdateLogNoMore.Font = Enum.Font.Gotham
+    _G.PenguinUpdateLogNoMore.TextXAlignment = Enum.TextXAlignment.Left
+    _G.PenguinUpdateLogNoMore.ZIndex = 4020
+    _G.PenguinUpdateLogNoMore.Parent = _G.PenguinUpdateLogBox
+    _G.PenguinUpdateLogCheck.Activated:Connect(function()
+        _G.PenguinUpdateLogCheck.Text = _G.PenguinUpdateLogCheck.Text == "✓" and "" or "✓"
+        _G.PenguinUpdateLogCheck.BackgroundColor3 = _G.PenguinUpdateLogCheck.Text == "✓" and Color3.fromRGB(55, 135, 90) or Color3.fromRGB(55, 65, 85)
+        if _G.PenguinUpdateLogCheck.Text == "✓" then _G.PenguinSaveUpdateLogHidden() end
+    end)
+    _G.PenguinUpdateLogNoMore.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then _G.PenguinUpdateLogCheck:Activate() end
+    end)
+    _G.PenguinUpdateLogClose.Activated:Connect(function() if _G.PenguinUpdateLogGui then _G.PenguinUpdateLogGui:Destroy(); _G.PenguinUpdateLogGui = nil end end)
+end
+
+task.delay(3.85, function() _G.PenguinShowUpdateLog() end)
 
 -- ==================== 收尾 ====================
 allMenus = { main, timeMenu, skyMenu, perfMenu, otherMenu, weatherMenu, crosshairMenu, settingMenu, musicMenu, killSoundMenu, aiAimMenu, visualMenu, _G.PenguinCompetitorMenu, menuSettingsMenu }
