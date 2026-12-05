@@ -2286,15 +2286,52 @@ end)
 _G.PenguinTextureGridButton = createBtn(_G.PenguinTexturePage, 228, "格子紋理+黑色天空+擊殺音效", Color3.fromRGB(75, 85, 120), 40)
 _G.PenguinTextureGridButton.TextSize = 13
 _G.PenguinTextureGridButton.ZIndex = 1300
-_G.PenguinTextureGridButton.Activated:Connect(function()
+_G.PenguinTextureGridEnabled = false
+_G.PenguinTextureGridLastApply = 0
+_G.PenguinTextureGridPending = false
+if _G.PenguinTextureGridMapConnection then _G.PenguinTextureGridMapConnection:Disconnect(); _G.PenguinTextureGridMapConnection = nil end
+_G.PenguinTextureGridApply = function()
+    _G.PenguinTextureGridLastApply = os.clock()
     _G.PenguinTextureGridOk, _G.PenguinTextureGridErr = pcall(function()
         if not loadstring then error("不支援 loadstring") end
         _G.PenguinTextureGridFn = loadstring(game:HttpGet("https://raw.githubusercontent.com/betterthanbefore0207767837-cyber/Drfchuv/refs/heads/main/Cfgvv"))
         if not _G.PenguinTextureGridFn then error("格子紋理功能無法編譯") end
         _G.PenguinTextureGridFn()
     end)
-    if _G.PenguinTextureGridOk then _G.PenguinTextureGridButton.Text = "格子紋理+黑色天空+擊殺音效：已載入"; showToast("格子紋理功能已載入")
-    else _G.PenguinTextureGridButton.Text = "格子紋理功能：載入失敗"; showToast("格子紋理功能載入失敗"); warn("[競爭者功能] " .. tostring(_G.PenguinTextureGridErr)) end
+    if _G.PenguinTextureGridOk then
+        _G.PenguinTextureGridButton.Text = "格子紋理+黑色天空+擊殺音效：自動套用中"
+    else
+        _G.PenguinTextureGridButton.Text = "格子紋理功能：載入失敗"
+        warn("[競爭者功能] " .. tostring(_G.PenguinTextureGridErr))
+    end
+end
+_G.PenguinTextureGridButton.Activated:Connect(function()
+    _G.PenguinTextureGridEnabled = true
+    _G.PenguinTextureGridApply()
+    if _G.PenguinTextureGridOk then showToast("格子紋理功能已啟用；進入新地圖會自動重新套用") else showToast("格子紋理功能載入失敗") end
+end)
+_G.PenguinTextureGridMapConnection = workspace.ChildAdded:Connect(function(child)
+    if not _G.PenguinTextureGridEnabled then return end
+    if not child:IsA("Model") and not child:IsA("Folder") then return end
+    if os.clock() - (_G.PenguinTextureGridLastApply or 0) < 8 then return end
+    if _G.PenguinTextureGridPending then return end
+    _G.PenguinTextureGridPending = true
+    task.delay(2.5, function()
+        _G.PenguinTextureGridPending = false
+        if _G.PenguinTextureGridEnabled then
+            _G.PenguinTextureGridApply()
+            if _G.PenguinTextureGridOk then showToast("偵測到新地圖，已自動重新套用格子紋理功能") end
+        end
+    end)
+end)
+_G.PenguinTextureGridCharacterConnection = Player.CharacterAdded:Connect(function()
+    if not _G.PenguinTextureGridEnabled then return end
+    task.delay(2, function()
+        if _G.PenguinTextureGridEnabled and os.clock() - (_G.PenguinTextureGridLastApply or 0) >= 8 then
+            _G.PenguinTextureGridApply()
+            if _G.PenguinTextureGridOk then showToast("角色重新載入，已自動重新套用格子紋理功能") end
+        end
+    end)
 end)
 _G.PenguinTextureAngelButton = createBtn(_G.PenguinTexturePage, 284, "天使翅膀紋理+晴空", Color3.fromRGB(100, 120, 155), 40)
 _G.PenguinTextureAngelButton.TextSize = 13
