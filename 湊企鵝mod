@@ -31,7 +31,7 @@ local Terrain = workspace:FindFirstChildOfClass("Terrain")
 
 -- ==================== 選單外觀設定 ====================
 local menuFrames = {}
-local menuSettings = { background = "default", scale = 1.0, opacity = 1.0, hotkey = "I" }
+local menuSettings = { background = "default", scale = 1.0, opacity = 1.0, hotkey = "I", autoLoad = false }
 local menuBackgrounds = {
     default = { label = "預設（黑色）", image = nil },
     piupiupiu = { label = "piupiupiu", image = "rbxassetid://98850992927340" },
@@ -54,6 +54,7 @@ local function loadMenuSettings()
                 if type(data.hotkey) == "string" and #data.hotkey == 1 and data.hotkey:match("^[A-Z]$") then
                     menuSettings.hotkey = data.hotkey
                 end
+                if type(data.autoLoad) == "boolean" then menuSettings.autoLoad = data.autoLoad end
             end
         end
     end)
@@ -65,7 +66,8 @@ local function saveMenuSettings()
                 background = menuSettings.background,
                 scale = menuSettings.scale,
                 opacity = menuSettings.opacity,
-                hotkey = menuSettings.hotkey
+                hotkey = menuSettings.hotkey,
+                autoLoad = menuSettings.autoLoad
             }))
         end
     end)
@@ -2730,7 +2732,25 @@ local function getCurrentSnapshot()
         lowHp = lowHpEnabled,
         fpsCounter = fpsCounterEnabled,
         aiAim = _G.PenguinModPageSettings.ai.get and _G.PenguinModPageSettings.ai.get() or {},
-        visual = _G.PenguinModPageSettings.visual.get and _G.PenguinModPageSettings.visual.get() or {}
+        visual = _G.PenguinModPageSettings.visual.get and _G.PenguinModPageSettings.visual.get() or {},
+        external = {
+            skinMinecraft = _G.PenguinSkinMinecraftOk == true,
+            skinKeyScythe = _G.PenguinSkinKeyScytheOk == true,
+            skinArch = _G.PenguinSkinArchOk == true,
+            skinKeyAug = _G.PenguinSkinKeyAugOk == true,
+            skinDarkMatter = _G.PenguinSkinDarkMatterOk == true,
+            skinGlass = _G.PenguinSkinGlassOk == true,
+            skinChanger = _G.PenguinSkinChangerOk == true,
+            textureMinecraft = _G.PenguinTextureMinecraftOk == true,
+            textureBlack = _G.PenguinTextureBlackOk == true,
+            textureBlock = _G.PenguinTextureBlockOk == true,
+            textureGrid = _G.PenguinTextureGridOk == true,
+            textureAngel = _G.PenguinTextureAngelOk == true,
+            textureSpirit = _G.PenguinTextureSpiritOk == true,
+            otherNoHands = _G.PenguinOtherNoHandsOk == true,
+            otherVal = _G.PenguinOtherValOk == true,
+            otherDiamond = _G.PenguinOtherDiamondOk == true
+        }
     }
 end
 
@@ -2791,6 +2811,39 @@ local function applySnapshot(data)
     if data.fpsCounter and not fpsCounterEnabled then fpsCounterToggleFn(true) end
     if data.aiAim and _G.PenguinModPageSettings.ai.apply then _G.PenguinModPageSettings.ai.apply(data.aiAim) end
     if data.visual and _G.PenguinModPageSettings.visual.apply then _G.PenguinModPageSettings.visual.apply(data.visual) end
+    if data.external then
+        _G.PenguinPresetExternalData = data.external
+        _G.PenguinReplayExternal = function(key, url, useSecondArg, button)
+            _G.PenguinReplayOk, _G.PenguinReplayErr = pcall(function()
+                if not loadstring then error("不支援 loadstring") end
+                if useSecondArg then _G.PenguinReplayFn = loadstring(game:HttpGet(url, true)) else _G.PenguinReplayFn = loadstring(game:HttpGet(url)) end
+                if not _G.PenguinReplayFn then error("外部腳本無法編譯") end
+                _G.PenguinReplayFn()
+            end)
+            if _G.PenguinReplayOk and button then button.Text = button.Text:gsub("：.*$", "") .. "：已載入" end
+            if not _G.PenguinReplayOk then warn("[存檔載入] " .. key .. " 失敗：" .. tostring(_G.PenguinReplayErr)) end
+        end
+        task.spawn(function()
+            task.wait(0.8)
+            if _G.PenguinPresetExternalData.skinMinecraft then _G.PenguinReplayExternal("skinMinecraft", "https://raw.githubusercontent.com/betterthanbefore0207767837-cyber/Ggdddf/refs/heads/main/Craty%20knife", false, _G.PenguinSkinMinecraftButton) end
+            if _G.PenguinPresetExternalData.skinKeyScythe then _G.PenguinReplayExternal("skinKeyScythe", "https://aspenhub.base44.app/raw/aspencontent/archive/aspenkeytherambit.lua", true, _G.PenguinSkinKeyScytheButton) end
+            if _G.PenguinPresetExternalData.skinArch then _G.PenguinReplayExternal("skinArch", "https://raw.githubusercontent.com/mrbeanissohot/ArchKeyperr/refs/heads/main/ArchKeyper.lua", true, _G.PenguinSkinArchButton) end
+            if _G.PenguinPresetExternalData.skinKeyAug then _G.PenguinReplayExternal("skinKeyAug", "https://raw.githubusercontent.com/mrbeanissohot/KeyAug/refs/heads/main/keyaug_skin.lua", true, _G.PenguinSkinKeyAugButton) end
+            if _G.PenguinPresetExternalData.skinDarkMatter then _G.PenguinReplayExternal("skinDarkMatter", "https://raw.githubusercontent.com/mizcanscripts/Test/refs/heads/main/darkmatter.lua", false, _G.PenguinSkinDarkMatterButton) end
+            if _G.PenguinPresetExternalData.skinGlass then _G.PenguinReplayExternal("skinGlass", "https://raw.githubusercontent.com/mizcanscripts/Test/refs/heads/main/luraph_0598fe85aebe.lua", false, _G.PenguinSkinGlassButton) end
+            if _G.PenguinPresetExternalData.skinChanger then _G.PenguinReplayExternal("skinChanger", "https://raw.githubusercontent.com/jeromekumah18-prog/Skinchanger/refs/heads/main/1magchNger", true, _G.PenguinSkinChangerButton) end
+            if _G.PenguinPresetExternalData.textureMinecraft then _G.PenguinReplayExternal("textureMinecraft", MINECRAFT_URL, false, _G.PenguinTextureMinecraftButton) end
+            if _G.PenguinPresetExternalData.textureBlack then _G.PenguinReplayExternal("textureBlack", SETTINGS_BLACK_TEXTURE_URL, false, _G.PenguinTextureBlackButton) end
+            if _G.PenguinPresetExternalData.textureBlock then _G.PenguinReplayExternal("textureBlock", "https://pastefy.app/xtRQYDEg/raw", false, _G.PenguinTextureBlockButton) end
+            if _G.PenguinPresetExternalData.textureGrid then _G.PenguinReplayExternal("textureGrid", "https://raw.githubusercontent.com/betterthanbefore0207767837-cyber/Drfchuv/refs/heads/main/Cfgvv", false, _G.PenguinTextureGridButton) end
+            if _G.PenguinPresetExternalData.textureAngel then _G.PenguinReplayExternal("textureAngel", "https://raw.githubusercontent.com/betterthanbefore0207767837-cyber/The-legend-of-zelda/refs/heads/main/Zelda", false, _G.PenguinTextureAngelButton) end
+            if _G.PenguinPresetExternalData.textureSpirit then _G.PenguinReplayExternal("textureSpirit", "https://raw.githubusercontent.com/betterthanbefore0207767837-cyber/-spirit/refs/heads/main/%23spirit", false, _G.PenguinTextureSpiritButton) end
+            if _G.PenguinPresetExternalData.otherNoHands then _G.PenguinReplayExternal("otherNoHands", "https://raw.githubusercontent.com/betterthanbefore0207767837-cyber/Rick/refs/heads/main/Ricyyy", false, _G.PenguinOtherNoHandsButton) end
+            if _G.PenguinPresetExternalData.otherVal then _G.PenguinReplayExternal("otherVal", "https://raw.githubusercontent.com/mrbeanissohot/Bean-sValorant/refs/heads/main/Valorant.lua", false, _G.PenguinOtherValButton) end
+            if _G.PenguinPresetExternalData.otherDiamond then _G.PenguinReplayExternal("otherDiamond", "https://raw.githubusercontent.com/mizcanscripts/Test/refs/heads/main/diamondhands-finisherv1.4.lua", true, _G.PenguinOtherDiamondButton) end
+            showToast("存檔中的外部功能已重新載入")
+        end)
+    end
 end
 
 _G.PenguinPlayerMenu = createMenu(300, 480, 560)
@@ -2964,9 +3017,9 @@ end)
 
 local menuSettingsMenu
 do
-    local menuSettingsButton = createBtn(mainScroll, 815, "選單設定", Color3.fromRGB(75, 95, 135), 38)
+    local menuSettingsButton = createBtn(mainScroll, 905, "選單設定", Color3.fromRGB(75, 95, 135), 38)
 
-    menuSettingsMenu = createMenu(320, 380, 620)
+    menuSettingsMenu = createMenu(320, 380, 680)
     local menuSettingsScroll = menuSettingsMenu:FindFirstChild("Scroll")
     createTitle(menuSettingsScroll, "選單設定")
 
@@ -3181,18 +3234,24 @@ do
         end
     end)
 
-    local menuSettingsSave = createBtn(menuSettingsScroll, 530, "儲存", Color3.fromRGB(70, 125, 90), 40)
+    local autoLoadButton = createBtn(menuSettingsScroll, 530, menuSettings.autoLoad and "自動載入：開啟" or "自動載入：關閉", Color3.fromRGB(70, 90, 120), 40)
+    autoLoadButton.Activated:Connect(function()
+        menuSettings.autoLoad = not menuSettings.autoLoad
+        autoLoadButton.Text = menuSettings.autoLoad and "自動載入：開啟" or "自動載入：關閉"
+        showToast(menuSettings.autoLoad and "自動載入已開啟，請按儲存" or "自動載入已關閉，請按儲存")
+    end)
+    local menuSettingsSave = createBtn(menuSettingsScroll, 576, "儲存", Color3.fromRGB(70, 125, 90), 40)
     menuSettingsSave.Activated:Connect(function()
         saveMenuSettings()
         showToast("選單設定已儲存，下次載入會自動套用")
     end)
-    local menuSettingsDone = createBtn(menuSettingsScroll, 576, "完成", Color3.fromRGB(92, 65, 76), 38)
+    local menuSettingsDone = createBtn(menuSettingsScroll, 622, "完成", Color3.fromRGB(92, 65, 76), 38)
     menuSettingsDone.Activated:Connect(function() closeAllMenus(); main.Visible = true end)
     menuSettingsButton.Activated:Connect(function() closeAllMenus(); menuSettingsMenu.Visible = true end)
 
     local saveSectionTitle = Instance.new("TextLabel")
     saveSectionTitle.Size = UDim2.new(1, -30, 0, 24)
-    saveSectionTitle.Position = UDim2.fromOffset(15, 940)
+    saveSectionTitle.Position = UDim2.fromOffset(15, 955)
     saveSectionTitle.BackgroundTransparency = 1
     saveSectionTitle.Text = "── 設定存檔 ──"
     saveSectionTitle.TextColor3 = Color3.fromRGB(200, 210, 230)
@@ -3203,7 +3262,7 @@ do
 
     local presetNameBox = Instance.new("TextBox")
     presetNameBox.Size = UDim2.new(1, -30, 0, 38)
-    presetNameBox.Position = UDim2.fromOffset(15, 968)
+    presetNameBox.Position = UDim2.fromOffset(15, 983)
     presetNameBox.BackgroundColor3 = Color3.fromRGB(40, 44, 58)
     presetNameBox.TextColor3 = Color3.fromRGB(240, 240, 240)
     presetNameBox.TextSize = 15
@@ -3215,13 +3274,13 @@ do
     presetNameBox.ClearTextOnFocus = false
     local pnbc = Instance.new("UICorner"); pnbc.CornerRadius = UDim.new(0, 10); pnbc.Parent = presetNameBox
 
-    local presetSaveBtn = createBtn(mainScroll, 1014, "存檔", Color3.fromRGB(70, 120, 90), 38)
-    local presetViewBtn = createBtn(mainScroll, 1058, "查看存檔 ▼", Color3.fromRGB(70, 90, 130), 38)
+    local presetSaveBtn = createBtn(mainScroll, 1029, "存檔", Color3.fromRGB(70, 120, 90), 38)
+    local presetViewBtn = createBtn(mainScroll, 1073, "查看存檔 ▼", Color3.fromRGB(70, 90, 130), 38)
 
     presetSaveListFrame = Instance.new("Frame")
     presetSaveListFrame.Name = "PresetList"
     presetSaveListFrame.Size = UDim2.new(1, -30, 0, 200)
-    presetSaveListFrame.Position = UDim2.fromOffset(15, 1102)
+    presetSaveListFrame.Position = UDim2.fromOffset(15, 1117)
     presetSaveListFrame.BackgroundTransparency = 1
     presetSaveListFrame.Visible = false
     presetSaveListFrame.ZIndex = 1100
@@ -3949,16 +4008,17 @@ setupVisual()
 
 -- ==================== 啟動後更新日誌 ====================
 _G.PenguinUpdateLogFile = "PenguinMod_HideUpdateLog_v2.json"
+_G.PenguinUpdateLogVersion = "2026-12-05-player-autoload"
 _G.PenguinUpdateLogHidden = false
 pcall(function()
     if readfile and isfile and isfile(_G.PenguinUpdateLogFile) then
         local saved = game:GetService("HttpService"):JSONDecode(readfile(_G.PenguinUpdateLogFile))
-        _G.PenguinUpdateLogHidden = saved and saved.hidden == true
+        _G.PenguinUpdateLogHidden = saved and saved.hidden == true and saved.version == _G.PenguinUpdateLogVersion
     end
 end)
 _G.PenguinSaveUpdateLogHidden = function()
     pcall(function()
-        if writefile then writefile(_G.PenguinUpdateLogFile, game:GetService("HttpService"):JSONEncode({hidden = true})) end
+        if writefile then writefile(_G.PenguinUpdateLogFile, game:GetService("HttpService"):JSONEncode({hidden = true, version = _G.PenguinUpdateLogVersion})) end
     end)
 end
 _G.PenguinShowUpdateLog = function()
@@ -4020,7 +4080,7 @@ _G.PenguinShowUpdateLog = function()
     _G.PenguinUpdateLogText.Size = UDim2.new(1, -28, 0, 218)
     _G.PenguinUpdateLogText.Position = UDim2.fromOffset(14, 80)
     _G.PenguinUpdateLogText.BackgroundTransparency = 1
-    _G.PenguinUpdateLogText.Text = "競爭者功能已重新分類：\n\n皮膚\n・麥塊小刀\n・鑰匙鐮刀小刀皮膚（不穩定）\n・arch keyper、key aug\n・暗物質包裝、玻璃包裝\n・湊企鵝全皮膚（Skin Changer）\n\n紋理包\n・麥塊、黑色、積木、spirit\n・格子紋理＋黑色天空＋擊殺音效\n・天使翅膀紋理＋晴空\n\n其他\n・無手、特戰英豪手\n・Airslide、Hyperslide\n・鑽石擊殺特效"
+    _G.PenguinUpdateLogText.Text = "本次更新\n・玩家分頁：速度、跳躍力道、穿牆、無限跳。\n・選單設定已移到玩家分頁下面。\n・新增自動載入開關，可保存設定。\n・修復存檔載入：會重新執行已保存的外部 loadstring 功能。\n\n競爭者功能仍包含皮膚、紋理包、其他與裝置偽造頁面。"
     _G.PenguinUpdateLogText.TextColor3 = Color3.fromRGB(225, 230, 240)
     _G.PenguinUpdateLogText.TextSize = 12
     _G.PenguinUpdateLogText.Font = Enum.Font.Gotham
@@ -4071,5 +4131,9 @@ UIS.InputBegan:Connect(function(input, processed)
         if anyOpen then closeAllMenus() else main.Visible = true end
     end
 end)
+
+if menuSettings.autoLoad then
+    task.delay(1.2, function() showToast("自動載入設定已套用") end)
+end
 
 print("湊企鵝mod：敵克製作 v3.0版本已載入（擊殺音效移至主頁）")
