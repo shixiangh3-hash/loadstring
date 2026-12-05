@@ -380,6 +380,7 @@ do
     restoreButton = createBtn(mainScroll, 635, "恢復具體畫面", Color3.fromRGB(92, 65, 76))
     aiAimPageButton = createBtn(mainScroll, 680, "AI輔助瞄準", Color3.fromRGB(145, 70, 70), 38)
     visualPageButton = createBtn(mainScroll, 725, "視覺", Color3.fromRGB(75, 125, 105), 38)
+    _G.PenguinPlayerPageButton = createBtn(mainScroll, 860, "玩家", Color3.fromRGB(75, 105, 135), 38)
 end
 
 -- ==================== 全域狀態 ====================
@@ -2792,6 +2793,175 @@ local function applySnapshot(data)
     if data.visual and _G.PenguinModPageSettings.visual.apply then _G.PenguinModPageSettings.visual.apply(data.visual) end
 end
 
+_G.PenguinPlayerMenu = createMenu(300, 480, 560)
+_G.PenguinPlayerScroll = _G.PenguinPlayerMenu:FindFirstChild("Scroll")
+createTitle(_G.PenguinPlayerScroll, "玩家")
+_G.PenguinPlayerInfo = Instance.new("TextLabel")
+_G.PenguinPlayerInfo.Size = UDim2.new(1, -30, 0, 30)
+_G.PenguinPlayerInfo.Position = UDim2.fromOffset(15, 48)
+_G.PenguinPlayerInfo.BackgroundTransparency = 1
+_G.PenguinPlayerInfo.Text = "輸入數值後按下套用；重製會恢復預設值"
+_G.PenguinPlayerInfo.TextColor3 = Color3.fromRGB(195, 210, 230)
+_G.PenguinPlayerInfo.TextSize = 12
+_G.PenguinPlayerInfo.Font = Enum.Font.Gotham
+_G.PenguinPlayerInfo.TextWrapped = true
+_G.PenguinPlayerInfo.ZIndex = 1300
+_G.PenguinPlayerInfo.Parent = _G.PenguinPlayerScroll
+_G.PenguinPlayerSpeedLabel = Instance.new("TextLabel")
+_G.PenguinPlayerSpeedLabel.Size = UDim2.new(1, -30, 0, 24)
+_G.PenguinPlayerSpeedLabel.Position = UDim2.fromOffset(15, 82)
+_G.PenguinPlayerSpeedLabel.BackgroundTransparency = 1
+_G.PenguinPlayerSpeedLabel.Text = "速度"
+_G.PenguinPlayerSpeedLabel.TextColor3 = Color3.fromRGB(230, 215, 145)
+_G.PenguinPlayerSpeedLabel.TextSize = 16
+_G.PenguinPlayerSpeedLabel.Font = Enum.Font.GothamBold
+_G.PenguinPlayerSpeedLabel.TextXAlignment = Enum.TextXAlignment.Left
+_G.PenguinPlayerSpeedLabel.ZIndex = 1300
+_G.PenguinPlayerSpeedLabel.Parent = _G.PenguinPlayerScroll
+_G.PenguinPlayerSpeedBox = Instance.new("TextBox")
+_G.PenguinPlayerSpeedBox.Size = UDim2.new(1, -30, 0, 38)
+_G.PenguinPlayerSpeedBox.Position = UDim2.fromOffset(15, 110)
+_G.PenguinPlayerSpeedBox.BackgroundColor3 = Color3.fromRGB(40, 44, 58)
+_G.PenguinPlayerSpeedBox.TextColor3 = Color3.fromRGB(240, 240, 240)
+_G.PenguinPlayerSpeedBox.PlaceholderText = "填入速度"
+_G.PenguinPlayerSpeedBox.Text = ""
+_G.PenguinPlayerSpeedBox.TextSize = 15
+_G.PenguinPlayerSpeedBox.Font = Enum.Font.Gotham
+_G.PenguinPlayerSpeedBox.ClearTextOnFocus = false
+_G.PenguinPlayerSpeedBox.ZIndex = 1300
+_G.PenguinPlayerSpeedBox.Parent = _G.PenguinPlayerScroll
+Instance.new("UICorner", _G.PenguinPlayerSpeedBox).CornerRadius = UDim.new(0, 9)
+_G.PenguinPlayerSpeedApply = createBtn(_G.PenguinPlayerScroll, 154, "套用速度", Color3.fromRGB(70, 110, 145), 36)
+_G.PenguinPlayerSpeedReset = createBtn(_G.PenguinPlayerScroll, 196, "重製（預設）", Color3.fromRGB(92, 65, 76), 36)
+_G.PenguinPlayerJumpLabel = Instance.new("TextLabel")
+_G.PenguinPlayerJumpLabel.Size = UDim2.new(1, -30, 0, 24)
+_G.PenguinPlayerJumpLabel.Position = UDim2.fromOffset(15, 242)
+_G.PenguinPlayerJumpLabel.BackgroundTransparency = 1
+_G.PenguinPlayerJumpLabel.Text = "跳躍高度"
+_G.PenguinPlayerJumpLabel.TextColor3 = Color3.fromRGB(230, 215, 145)
+_G.PenguinPlayerJumpLabel.TextSize = 16
+_G.PenguinPlayerJumpLabel.Font = Enum.Font.GothamBold
+_G.PenguinPlayerJumpLabel.TextXAlignment = Enum.TextXAlignment.Left
+_G.PenguinPlayerJumpLabel.ZIndex = 1300
+_G.PenguinPlayerJumpLabel.Parent = _G.PenguinPlayerScroll
+_G.PenguinPlayerJumpBox = Instance.new("TextBox")
+_G.PenguinPlayerJumpBox.Size = UDim2.new(1, -30, 0, 38)
+_G.PenguinPlayerJumpBox.Position = UDim2.fromOffset(15, 270)
+_G.PenguinPlayerJumpBox.BackgroundColor3 = Color3.fromRGB(40, 44, 58)
+_G.PenguinPlayerJumpBox.TextColor3 = Color3.fromRGB(240, 240, 240)
+_G.PenguinPlayerJumpBox.PlaceholderText = "填入高度"
+_G.PenguinPlayerJumpBox.Text = ""
+_G.PenguinPlayerJumpBox.TextSize = 15
+_G.PenguinPlayerJumpBox.Font = Enum.Font.Gotham
+_G.PenguinPlayerJumpBox.ClearTextOnFocus = false
+_G.PenguinPlayerJumpBox.ZIndex = 1300
+_G.PenguinPlayerJumpBox.Parent = _G.PenguinPlayerScroll
+Instance.new("UICorner", _G.PenguinPlayerJumpBox).CornerRadius = UDim.new(0, 9)
+_G.PenguinPlayerJumpApply = createBtn(_G.PenguinPlayerScroll, 314, "套用高度", Color3.fromRGB(70, 110, 145), 36)
+_G.PenguinPlayerJumpReset = createBtn(_G.PenguinPlayerScroll, 356, "重製高度", Color3.fromRGB(92, 65, 76), 36)
+_G.PenguinPlayerNoclipButton = createBtn(_G.PenguinPlayerScroll, 404, "穿牆：關閉", Color3.fromRGB(70, 75, 90), 38)
+_G.PenguinPlayerInfiniteJumpButton = createBtn(_G.PenguinPlayerScroll, 448, "無限跳：關閉", Color3.fromRGB(70, 75, 90), 38)
+_G.PenguinPlayerDone = createBtn(_G.PenguinPlayerScroll, 494, "完成", Color3.fromRGB(92, 65, 76), 38)
+_G.PenguinPlayerSpeedApply.ZIndex = 1300
+_G.PenguinPlayerSpeedReset.ZIndex = 1300
+_G.PenguinPlayerJumpApply.ZIndex = 1300
+_G.PenguinPlayerJumpReset.ZIndex = 1300
+_G.PenguinPlayerNoclipButton.ZIndex = 1300
+_G.PenguinPlayerInfiniteJumpButton.ZIndex = 1300
+_G.PenguinPlayerDone.ZIndex = 1300
+_G.PenguinPlayerSpeed = 16
+_G.PenguinPlayerJumpHeight = 7.2
+_G.PenguinPlayerNoclip = false
+_G.PenguinPlayerInfiniteJump = false
+_G.PenguinPlayerNoclipConnection = nil
+_G.PenguinPlayerInfiniteJumpConnection = nil
+_G.PenguinPlayerGetHumanoid = function()
+    _G.PenguinPlayerCharacter = Player.Character
+    if not _G.PenguinPlayerCharacter then return nil end
+    return _G.PenguinPlayerCharacter:FindFirstChildOfClass("Humanoid")
+end
+_G.PenguinPlayerApplySpeed = function()
+    _G.PenguinPlayerHumanoid = _G.PenguinPlayerGetHumanoid()
+    if _G.PenguinPlayerHumanoid then _G.PenguinPlayerHumanoid.WalkSpeed = _G.PenguinPlayerSpeed end
+end
+_G.PenguinPlayerApplyJump = function()
+    _G.PenguinPlayerHumanoid = _G.PenguinPlayerGetHumanoid()
+    if _G.PenguinPlayerHumanoid then
+        _G.PenguinPlayerHumanoid.UseJumpPower = false
+        _G.PenguinPlayerHumanoid.JumpHeight = _G.PenguinPlayerJumpHeight
+    end
+end
+_G.PenguinPlayerSpeedApply.Activated:Connect(function()
+    _G.PenguinPlayerInputSpeed = tonumber(_G.PenguinPlayerSpeedBox.Text)
+    if _G.PenguinPlayerInputSpeed then
+        _G.PenguinPlayerSpeed = math.clamp(_G.PenguinPlayerInputSpeed, 0, 500)
+        _G.PenguinPlayerApplySpeed()
+        showToast("速度已設為 " .. tostring(_G.PenguinPlayerSpeed))
+    else showToast("請輸入有效速度") end
+end)
+_G.PenguinPlayerSpeedReset.Activated:Connect(function()
+    _G.PenguinPlayerSpeed = 16
+    _G.PenguinPlayerSpeedBox.Text = ""
+    _G.PenguinPlayerApplySpeed()
+    showToast("速度已重製為預設值")
+end)
+_G.PenguinPlayerJumpApply.Activated:Connect(function()
+    _G.PenguinPlayerInputJump = tonumber(_G.PenguinPlayerJumpBox.Text)
+    if _G.PenguinPlayerInputJump then
+        _G.PenguinPlayerJumpHeight = math.clamp(_G.PenguinPlayerInputJump, 0, 500)
+        _G.PenguinPlayerApplyJump()
+        showToast("跳躍高度已設為 " .. tostring(_G.PenguinPlayerJumpHeight))
+    else showToast("請輸入有效跳躍高度") end
+end)
+_G.PenguinPlayerJumpReset.Activated:Connect(function()
+    _G.PenguinPlayerJumpHeight = 7.2
+    _G.PenguinPlayerJumpBox.Text = ""
+    _G.PenguinPlayerApplyJump()
+    showToast("跳躍高度已重製")
+end)
+_G.PenguinPlayerNoclipButton.Activated:Connect(function()
+    _G.PenguinPlayerNoclip = not _G.PenguinPlayerNoclip
+    if _G.PenguinPlayerNoclipConnection then _G.PenguinPlayerNoclipConnection:Disconnect(); _G.PenguinPlayerNoclipConnection = nil end
+    if _G.PenguinPlayerNoclip then
+        _G.PenguinPlayerNoclipButton.Text = "穿牆：開啟"
+        _G.PenguinPlayerNoclipConnection = RunService.Stepped:Connect(function()
+            _G.PenguinPlayerCharacter = Player.Character
+            if _G.PenguinPlayerCharacter then
+                for _, part in ipairs(_G.PenguinPlayerCharacter:GetDescendants()) do
+                    if part:IsA("BasePart") then part.CanCollide = false end
+                end
+            end
+        end)
+    else
+        _G.PenguinPlayerNoclipButton.Text = "穿牆：關閉"
+        _G.PenguinPlayerCharacter = Player.Character
+        if _G.PenguinPlayerCharacter then
+            for _, part in ipairs(_G.PenguinPlayerCharacter:GetDescendants()) do
+                if part:IsA("BasePart") then part.CanCollide = true end
+            end
+        end
+    end
+end)
+_G.PenguinPlayerInfiniteJumpButton.Activated:Connect(function()
+    _G.PenguinPlayerInfiniteJump = not _G.PenguinPlayerInfiniteJump
+    if _G.PenguinPlayerInfiniteJumpConnection then _G.PenguinPlayerInfiniteJumpConnection:Disconnect(); _G.PenguinPlayerInfiniteJumpConnection = nil end
+    if _G.PenguinPlayerInfiniteJump then
+        _G.PenguinPlayerInfiniteJumpButton.Text = "無限跳：開啟"
+        _G.PenguinPlayerInfiniteJumpConnection = UIS.JumpRequest:Connect(function()
+            _G.PenguinPlayerHumanoid = _G.PenguinPlayerGetHumanoid()
+            if _G.PenguinPlayerHumanoid then _G.PenguinPlayerHumanoid:ChangeState(Enum.HumanoidStateType.Jumping) end
+        end)
+    else _G.PenguinPlayerInfiniteJumpButton.Text = "無限跳：關閉" end
+end)
+_G.PenguinPlayerPageButton.Activated:Connect(function() closeAllMenus(); _G.PenguinPlayerMenu.Visible = true end)
+_G.PenguinPlayerDone.Activated:Connect(function() closeAllMenus(); main.Visible = true end)
+if _G.PenguinPlayerCharacterConnection then _G.PenguinPlayerCharacterConnection:Disconnect() end
+_G.PenguinPlayerCharacterConnection = Player.CharacterAdded:Connect(function()
+    task.wait(0.5)
+    _G.PenguinPlayerApplySpeed()
+    _G.PenguinPlayerApplyJump()
+end)
+
 local menuSettingsMenu
 do
     local menuSettingsButton = createBtn(mainScroll, 815, "選單設定", Color3.fromRGB(75, 95, 135), 38)
@@ -3892,7 +4062,7 @@ end
 task.delay(4.2, function() _G.PenguinShowUpdateLog() end)
 
 -- ==================== 收尾 ====================
-allMenus = { main, timeMenu, skyMenu, perfMenu, otherMenu, weatherMenu, crosshairMenu, settingMenu, musicMenu, killSoundMenu, aiAimMenu, visualMenu, _G.PenguinCompetitorMenu, _G.PenguinFakeDeviceMenu, menuSettingsMenu }
+allMenus = { main, timeMenu, skyMenu, perfMenu, otherMenu, weatherMenu, crosshairMenu, settingMenu, musicMenu, killSoundMenu, aiAimMenu, visualMenu, _G.PenguinCompetitorMenu, _G.PenguinFakeDeviceMenu, _G.PenguinPlayerMenu, menuSettingsMenu }
 UIS.InputBegan:Connect(function(input, processed)
     if processed then return end
     if input.KeyCode.Name == (menuSettings.hotkey or "I") then
