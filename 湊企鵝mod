@@ -2832,12 +2832,12 @@ _G.PenguinPlayerSpeedBox.ZIndex = 1300
 _G.PenguinPlayerSpeedBox.Parent = _G.PenguinPlayerScroll
 Instance.new("UICorner", _G.PenguinPlayerSpeedBox).CornerRadius = UDim.new(0, 9)
 _G.PenguinPlayerSpeedApply = createBtn(_G.PenguinPlayerScroll, 154, "套用速度", Color3.fromRGB(70, 110, 145), 36)
-_G.PenguinPlayerSpeedReset = createBtn(_G.PenguinPlayerScroll, 196, "重製（預設）", Color3.fromRGB(92, 65, 76), 36)
+_G.PenguinPlayerSpeedReset = createBtn(_G.PenguinPlayerScroll, 196, "重製（16）", Color3.fromRGB(92, 65, 76), 36)
 _G.PenguinPlayerJumpLabel = Instance.new("TextLabel")
 _G.PenguinPlayerJumpLabel.Size = UDim2.new(1, -30, 0, 24)
 _G.PenguinPlayerJumpLabel.Position = UDim2.fromOffset(15, 242)
 _G.PenguinPlayerJumpLabel.BackgroundTransparency = 1
-_G.PenguinPlayerJumpLabel.Text = "跳躍高度"
+_G.PenguinPlayerJumpLabel.Text = "跳躍力道"
 _G.PenguinPlayerJumpLabel.TextColor3 = Color3.fromRGB(230, 215, 145)
 _G.PenguinPlayerJumpLabel.TextSize = 16
 _G.PenguinPlayerJumpLabel.Font = Enum.Font.GothamBold
@@ -2849,7 +2849,7 @@ _G.PenguinPlayerJumpBox.Size = UDim2.new(1, -30, 0, 38)
 _G.PenguinPlayerJumpBox.Position = UDim2.fromOffset(15, 270)
 _G.PenguinPlayerJumpBox.BackgroundColor3 = Color3.fromRGB(40, 44, 58)
 _G.PenguinPlayerJumpBox.TextColor3 = Color3.fromRGB(240, 240, 240)
-_G.PenguinPlayerJumpBox.PlaceholderText = "填入高度"
+_G.PenguinPlayerJumpBox.PlaceholderText = "填入力道"
 _G.PenguinPlayerJumpBox.Text = ""
 _G.PenguinPlayerJumpBox.TextSize = 15
 _G.PenguinPlayerJumpBox.Font = Enum.Font.Gotham
@@ -2858,7 +2858,7 @@ _G.PenguinPlayerJumpBox.ZIndex = 1300
 _G.PenguinPlayerJumpBox.Parent = _G.PenguinPlayerScroll
 Instance.new("UICorner", _G.PenguinPlayerJumpBox).CornerRadius = UDim.new(0, 9)
 _G.PenguinPlayerJumpApply = createBtn(_G.PenguinPlayerScroll, 314, "套用高度", Color3.fromRGB(70, 110, 145), 36)
-_G.PenguinPlayerJumpReset = createBtn(_G.PenguinPlayerScroll, 356, "重製高度", Color3.fromRGB(92, 65, 76), 36)
+_G.PenguinPlayerJumpReset = createBtn(_G.PenguinPlayerScroll, 356, "重製（50）", Color3.fromRGB(92, 65, 76), 36)
 _G.PenguinPlayerNoclipButton = createBtn(_G.PenguinPlayerScroll, 404, "穿牆：關閉", Color3.fromRGB(70, 75, 90), 38)
 _G.PenguinPlayerInfiniteJumpButton = createBtn(_G.PenguinPlayerScroll, 448, "無限跳：關閉", Color3.fromRGB(70, 75, 90), 38)
 _G.PenguinPlayerDone = createBtn(_G.PenguinPlayerScroll, 494, "完成", Color3.fromRGB(92, 65, 76), 38)
@@ -2870,7 +2870,7 @@ _G.PenguinPlayerNoclipButton.ZIndex = 1300
 _G.PenguinPlayerInfiniteJumpButton.ZIndex = 1300
 _G.PenguinPlayerDone.ZIndex = 1300
 _G.PenguinPlayerSpeed = 16
-_G.PenguinPlayerJumpHeight = 7.2
+_G.PenguinPlayerJumpPower = 50
 _G.PenguinPlayerNoclip = false
 _G.PenguinPlayerInfiniteJump = false
 _G.PenguinPlayerNoclipConnection = nil
@@ -2887,8 +2887,8 @@ end
 _G.PenguinPlayerApplyJump = function()
     _G.PenguinPlayerHumanoid = _G.PenguinPlayerGetHumanoid()
     if _G.PenguinPlayerHumanoid then
-        _G.PenguinPlayerHumanoid.UseJumpPower = false
-        _G.PenguinPlayerHumanoid.JumpHeight = _G.PenguinPlayerJumpHeight
+        _G.PenguinPlayerHumanoid.UseJumpPower = true
+        _G.PenguinPlayerHumanoid.JumpPower = _G.PenguinPlayerJumpPower
     end
 end
 _G.PenguinPlayerSpeedApply.Activated:Connect(function()
@@ -2908,16 +2908,16 @@ end)
 _G.PenguinPlayerJumpApply.Activated:Connect(function()
     _G.PenguinPlayerInputJump = tonumber(_G.PenguinPlayerJumpBox.Text)
     if _G.PenguinPlayerInputJump then
-        _G.PenguinPlayerJumpHeight = math.clamp(_G.PenguinPlayerInputJump, 0, 500)
+        _G.PenguinPlayerJumpPower = math.clamp(_G.PenguinPlayerInputJump, 0, 500)
         _G.PenguinPlayerApplyJump()
-        showToast("跳躍高度已設為 " .. tostring(_G.PenguinPlayerJumpHeight))
+        showToast("跳躍力道已設為 " .. tostring(_G.PenguinPlayerJumpPower))
     else showToast("請輸入有效跳躍高度") end
 end)
 _G.PenguinPlayerJumpReset.Activated:Connect(function()
-    _G.PenguinPlayerJumpHeight = 7.2
+    _G.PenguinPlayerJumpPower = 50
     _G.PenguinPlayerJumpBox.Text = ""
     _G.PenguinPlayerApplyJump()
-    showToast("跳躍高度已重製")
+    showToast("跳躍力道已重製為 50")
 end)
 _G.PenguinPlayerNoclipButton.Activated:Connect(function()
     _G.PenguinPlayerNoclip = not _G.PenguinPlayerNoclip
