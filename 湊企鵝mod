@@ -1,5 +1,5 @@
 --====================================================
--- 湊企鵝mod｜敵克製作 v3.0版本（擊殺音效移至主頁）
+-- 湊企鵝mod｜敵克製作 v3.1版本（玩家與自動載入修正版）
 --====================================================
 
 local Players = game:GetService("Players")
@@ -221,7 +221,7 @@ do
     loadingSubtitle.Size = UDim2.new(1, -40, 0, 30)
     loadingSubtitle.Position = UDim2.new(0, 20, 0.5, 40)
     loadingSubtitle.BackgroundTransparency = 1
-    loadingSubtitle.Text = "敵克製作 v3.0版本"
+    loadingSubtitle.Text = "敵克製作 v3.1版本"
     loadingSubtitle.TextColor3 = Color3.fromRGB(180, 180, 200)
     loadingSubtitle.TextSize = 20
     loadingSubtitle.Font = Enum.Font.Gotham
@@ -382,7 +382,7 @@ do
     restoreButton = createBtn(mainScroll, 635, "恢復具體畫面", Color3.fromRGB(92, 65, 76))
     aiAimPageButton = createBtn(mainScroll, 680, "AI輔助瞄準", Color3.fromRGB(145, 70, 70), 38)
     visualPageButton = createBtn(mainScroll, 725, "視覺", Color3.fromRGB(75, 125, 105), 38)
-    _G.PenguinPlayerPageButton = createBtn(mainScroll, 860, "玩家", Color3.fromRGB(75, 105, 135), 38)
+    _G.PenguinPlayerPageButton = createBtn(mainScroll, 815, "玩家", Color3.fromRGB(75, 105, 135), 38)
 end
 
 -- ==================== 全域狀態 ====================
@@ -3017,7 +3017,7 @@ end)
 
 local menuSettingsMenu
 do
-    local menuSettingsButton = createBtn(mainScroll, 905, "選單設定", Color3.fromRGB(75, 95, 135), 38)
+    local menuSettingsButton = createBtn(mainScroll, 860, "選單設定", Color3.fromRGB(75, 95, 135), 38)
 
     menuSettingsMenu = createMenu(320, 380, 680)
     local menuSettingsScroll = menuSettingsMenu:FindFirstChild("Scroll")
@@ -4008,7 +4008,7 @@ setupVisual()
 
 -- ==================== 啟動後更新日誌 ====================
 _G.PenguinUpdateLogFile = "PenguinMod_HideUpdateLog_v2.json"
-_G.PenguinUpdateLogVersion = "2026-12-05-player-autoload"
+_G.PenguinUpdateLogVersion = "2026-12-05-player-autoload-v31"
 _G.PenguinUpdateLogHidden = false
 pcall(function()
     if readfile and isfile and isfile(_G.PenguinUpdateLogFile) then
