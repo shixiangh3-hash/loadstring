@@ -1,5 +1,5 @@
 --====================================================
--- 湊企鵝mod｜敵克製作 v3.1版本（玩家與自動載入修正版）
+-- 湊企鵝mod｜敵克製作 v3.2版本（玩家功能修正版）
 --====================================================
 
 local Players = game:GetService("Players")
@@ -31,7 +31,7 @@ local Terrain = workspace:FindFirstChildOfClass("Terrain")
 
 -- ==================== 選單外觀設定 ====================
 local menuFrames = {}
-local menuSettings = { background = "default", scale = 1.0, opacity = 1.0, hotkey = "I", autoLoad = false }
+local menuSettings = { background = "default", scale = 1.0, opacity = 1.0, hotkey = "I" }
 local menuBackgrounds = {
     default = { label = "預設（黑色）", image = nil },
     piupiupiu = { label = "piupiupiu", image = "rbxassetid://98850992927340" },
@@ -54,7 +54,6 @@ local function loadMenuSettings()
                 if type(data.hotkey) == "string" and #data.hotkey == 1 and data.hotkey:match("^[A-Z]$") then
                     menuSettings.hotkey = data.hotkey
                 end
-                if type(data.autoLoad) == "boolean" then menuSettings.autoLoad = data.autoLoad end
             end
         end
     end)
@@ -66,8 +65,7 @@ local function saveMenuSettings()
                 background = menuSettings.background,
                 scale = menuSettings.scale,
                 opacity = menuSettings.opacity,
-                hotkey = menuSettings.hotkey,
-                autoLoad = menuSettings.autoLoad
+                hotkey = menuSettings.hotkey
             }))
         end
     end)
@@ -221,7 +219,7 @@ do
     loadingSubtitle.Size = UDim2.new(1, -40, 0, 30)
     loadingSubtitle.Position = UDim2.new(0, 20, 0.5, 40)
     loadingSubtitle.BackgroundTransparency = 1
-    loadingSubtitle.Text = "敵克製作 v3.1版本"
+    loadingSubtitle.Text = "敵克製作 v3.2版本"
     loadingSubtitle.TextColor3 = Color3.fromRGB(180, 180, 200)
     loadingSubtitle.TextSize = 20
     loadingSubtitle.Font = Enum.Font.Gotham
@@ -3234,18 +3232,12 @@ do
         end
     end)
 
-    local autoLoadButton = createBtn(menuSettingsScroll, 530, menuSettings.autoLoad and "自動載入：開啟" or "自動載入：關閉", Color3.fromRGB(70, 90, 120), 40)
-    autoLoadButton.Activated:Connect(function()
-        menuSettings.autoLoad = not menuSettings.autoLoad
-        autoLoadButton.Text = menuSettings.autoLoad and "自動載入：開啟" or "自動載入：關閉"
-        showToast(menuSettings.autoLoad and "自動載入已開啟，請按儲存" or "自動載入已關閉，請按儲存")
-    end)
-    local menuSettingsSave = createBtn(menuSettingsScroll, 576, "儲存", Color3.fromRGB(70, 125, 90), 40)
+    local menuSettingsSave = createBtn(menuSettingsScroll, 530, "儲存", Color3.fromRGB(70, 125, 90), 40)
     menuSettingsSave.Activated:Connect(function()
         saveMenuSettings()
         showToast("選單設定已儲存，下次載入會自動套用")
     end)
-    local menuSettingsDone = createBtn(menuSettingsScroll, 622, "完成", Color3.fromRGB(92, 65, 76), 38)
+    local menuSettingsDone = createBtn(menuSettingsScroll, 576, "完成", Color3.fromRGB(92, 65, 76), 38)
     menuSettingsDone.Activated:Connect(function() closeAllMenus(); main.Visible = true end)
     menuSettingsButton.Activated:Connect(function() closeAllMenus(); menuSettingsMenu.Visible = true end)
 
@@ -4008,7 +4000,7 @@ setupVisual()
 
 -- ==================== 啟動後更新日誌 ====================
 _G.PenguinUpdateLogFile = "PenguinMod_HideUpdateLog_v2.json"
-_G.PenguinUpdateLogVersion = "2026-12-05-player-autoload-v31"
+_G.PenguinUpdateLogVersion = "2026-12-05-remove-autoload-v32"
 _G.PenguinUpdateLogHidden = false
 pcall(function()
     if readfile and isfile and isfile(_G.PenguinUpdateLogFile) then
@@ -4080,7 +4072,7 @@ _G.PenguinShowUpdateLog = function()
     _G.PenguinUpdateLogText.Size = UDim2.new(1, -28, 0, 218)
     _G.PenguinUpdateLogText.Position = UDim2.fromOffset(14, 80)
     _G.PenguinUpdateLogText.BackgroundTransparency = 1
-    _G.PenguinUpdateLogText.Text = "本次更新\n・玩家分頁：速度、跳躍力道、穿牆、無限跳。\n・選單設定已移到玩家分頁下面。\n・新增自動載入開關，可保存設定。\n・修復存檔載入：會重新執行已保存的外部 loadstring 功能。\n\n競爭者功能仍包含皮膚、紋理包、其他與裝置偽造頁面。"
+    _G.PenguinUpdateLogText.Text = "本次更新\n・玩家分頁：速度、跳躍力道、穿牆、無限跳。\n・選單設定已移到玩家分頁下面。\n・修復存檔載入：會重新執行已保存的外部 loadstring 功能。\n\n競爭者功能仍包含皮膚、紋理包、其他與裝置偽造頁面。"
     _G.PenguinUpdateLogText.TextColor3 = Color3.fromRGB(225, 230, 240)
     _G.PenguinUpdateLogText.TextSize = 12
     _G.PenguinUpdateLogText.Font = Enum.Font.Gotham
@@ -4132,8 +4124,5 @@ UIS.InputBegan:Connect(function(input, processed)
     end
 end)
 
-if menuSettings.autoLoad then
-    task.delay(1.2, function() showToast("自動載入設定已套用") end)
-end
 
 print("湊企鵝mod：敵克製作 v3.0版本已載入（擊殺音效移至主頁）")
