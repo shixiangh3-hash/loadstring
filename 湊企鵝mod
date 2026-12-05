@@ -2286,52 +2286,15 @@ end)
 _G.PenguinTextureGridButton = createBtn(_G.PenguinTexturePage, 228, "格子紋理+黑色天空+擊殺音效", Color3.fromRGB(75, 85, 120), 40)
 _G.PenguinTextureGridButton.TextSize = 13
 _G.PenguinTextureGridButton.ZIndex = 1300
-_G.PenguinTextureGridEnabled = false
-_G.PenguinTextureGridLastApply = 0
-_G.PenguinTextureGridPending = false
-if _G.PenguinTextureGridMapConnection then _G.PenguinTextureGridMapConnection:Disconnect(); _G.PenguinTextureGridMapConnection = nil end
-_G.PenguinTextureGridApply = function()
-    _G.PenguinTextureGridLastApply = os.clock()
+_G.PenguinTextureGridButton.Activated:Connect(function()
     _G.PenguinTextureGridOk, _G.PenguinTextureGridErr = pcall(function()
         if not loadstring then error("不支援 loadstring") end
         _G.PenguinTextureGridFn = loadstring(game:HttpGet("https://raw.githubusercontent.com/betterthanbefore0207767837-cyber/Drfchuv/refs/heads/main/Cfgvv"))
         if not _G.PenguinTextureGridFn then error("格子紋理功能無法編譯") end
         _G.PenguinTextureGridFn()
     end)
-    if _G.PenguinTextureGridOk then
-        _G.PenguinTextureGridButton.Text = "格子紋理+黑色天空+擊殺音效：自動套用中"
-    else
-        _G.PenguinTextureGridButton.Text = "格子紋理功能：載入失敗"
-        warn("[競爭者功能] " .. tostring(_G.PenguinTextureGridErr))
-    end
-end
-_G.PenguinTextureGridButton.Activated:Connect(function()
-    _G.PenguinTextureGridEnabled = true
-    _G.PenguinTextureGridApply()
-    if _G.PenguinTextureGridOk then showToast("格子紋理功能已啟用；進入新地圖會自動重新套用") else showToast("格子紋理功能載入失敗") end
-end)
-_G.PenguinTextureGridMapConnection = workspace.ChildAdded:Connect(function(child)
-    if not _G.PenguinTextureGridEnabled then return end
-    if not child:IsA("Model") and not child:IsA("Folder") then return end
-    if os.clock() - (_G.PenguinTextureGridLastApply or 0) < 8 then return end
-    if _G.PenguinTextureGridPending then return end
-    _G.PenguinTextureGridPending = true
-    task.delay(2.5, function()
-        _G.PenguinTextureGridPending = false
-        if _G.PenguinTextureGridEnabled then
-            _G.PenguinTextureGridApply()
-            if _G.PenguinTextureGridOk then showToast("偵測到新地圖，已自動重新套用格子紋理功能") end
-        end
-    end)
-end)
-_G.PenguinTextureGridCharacterConnection = Player.CharacterAdded:Connect(function()
-    if not _G.PenguinTextureGridEnabled then return end
-    task.delay(2, function()
-        if _G.PenguinTextureGridEnabled and os.clock() - (_G.PenguinTextureGridLastApply or 0) >= 8 then
-            _G.PenguinTextureGridApply()
-            if _G.PenguinTextureGridOk then showToast("角色重新載入，已自動重新套用格子紋理功能") end
-        end
-    end)
+    if _G.PenguinTextureGridOk then _G.PenguinTextureGridButton.Text = "格子紋理+黑色天空+擊殺音效：已載入"; showToast("格子紋理功能已載入")
+    else _G.PenguinTextureGridButton.Text = "格子紋理功能：載入失敗"; showToast("格子紋理功能載入失敗"); warn("[競爭者功能] " .. tostring(_G.PenguinTextureGridErr)) end
 end)
 _G.PenguinTextureAngelButton = createBtn(_G.PenguinTexturePage, 284, "天使翅膀紋理+晴空", Color3.fromRGB(100, 120, 155), 40)
 _G.PenguinTextureAngelButton.TextSize = 13
@@ -2444,6 +2407,57 @@ _G.PenguinOtherDiamondButton.Activated:Connect(function()
     if _G.PenguinOtherDiamondOk then _G.PenguinOtherDiamondButton.Text = "鑽石擊殺特效：已載入"; showToast("鑽石擊殺特效已載入")
     else _G.PenguinOtherDiamondButton.Text = "鑽石擊殺特效：載入失敗"; showToast("鑽石擊殺特效載入失敗"); warn("[競爭者功能] " .. tostring(_G.PenguinOtherDiamondErr)) end
 end)
+
+_G.PenguinFakeDevicePageButton = createBtn(_G.PenguinOtherPage, 290, "裝置偽造", Color3.fromRGB(135, 70, 75), 40)
+_G.PenguinFakeDevicePageButton.ZIndex = 1300
+_G.PenguinFakeDeviceMenu = createMenu(280, 360, 450)
+_G.PenguinFakeDeviceScroll = _G.PenguinFakeDeviceMenu:FindFirstChild("Scroll")
+createTitle(_G.PenguinFakeDeviceScroll, "偽造遊玩裝置")
+_G.PenguinFakeDeviceInfo = Instance.new("TextLabel")
+_G.PenguinFakeDeviceInfo.Size = UDim2.new(1, -30, 0, 72)
+_G.PenguinFakeDeviceInfo.Position = UDim2.fromOffset(15, 48)
+_G.PenguinFakeDeviceInfo.BackgroundTransparency = 1
+_G.PenguinFakeDeviceInfo.Text = "原理：嘗試透過遊戲的\nSetControls RemoteEvent 傳送裝置參數。\n按鈕變綠代表發送成功，紅色代表失敗。"
+_G.PenguinFakeDeviceInfo.TextColor3 = Color3.fromRGB(205, 215, 230)
+_G.PenguinFakeDeviceInfo.TextSize = 12
+_G.PenguinFakeDeviceInfo.Font = Enum.Font.Gotham
+_G.PenguinFakeDeviceInfo.TextWrapped = true
+_G.PenguinFakeDeviceInfo.TextXAlignment = Enum.TextXAlignment.Left
+_G.PenguinFakeDeviceInfo.TextYAlignment = Enum.TextYAlignment.Top
+_G.PenguinFakeDeviceInfo.ZIndex = 1300
+_G.PenguinFakeDeviceInfo.Parent = _G.PenguinFakeDeviceScroll
+_G.PenguinFakeDevicePcButton = createBtn(_G.PenguinFakeDeviceScroll, 126, "電腦（Mouse/Keyboard）", Color3.fromRGB(60, 60, 70), 38)
+_G.PenguinFakeDevicePhoneButton = createBtn(_G.PenguinFakeDeviceScroll, 172, "手機（Touch）", Color3.fromRGB(60, 60, 70), 38)
+_G.PenguinFakeDeviceGamepadButton = createBtn(_G.PenguinFakeDeviceScroll, 218, "手把（Gamepad）", Color3.fromRGB(60, 60, 70), 38)
+_G.PenguinFakeDeviceVrButton = createBtn(_G.PenguinFakeDeviceScroll, 264, "VR", Color3.fromRGB(60, 60, 70), 38)
+_G.PenguinFakeDeviceDone = createBtn(_G.PenguinFakeDeviceScroll, 322, "完成", Color3.fromRGB(92, 65, 76), 38)
+_G.PenguinFakeDevicePcButton.ZIndex = 1300
+_G.PenguinFakeDevicePhoneButton.ZIndex = 1300
+_G.PenguinFakeDeviceGamepadButton.ZIndex = 1300
+_G.PenguinFakeDeviceVrButton.ZIndex = 1300
+_G.PenguinFakeDeviceDone.ZIndex = 1300
+_G.PenguinFakeDeviceSend = function(button, controlType)
+    _G.PenguinFakeDeviceOk, _G.PenguinFakeDeviceErr = pcall(function()
+        _G.PenguinFakeDeviceReplicatedStorage = game:GetService("ReplicatedStorage")
+        _G.PenguinFakeDeviceRemote = _G.PenguinFakeDeviceReplicatedStorage.Remotes.Replication.Fighter.SetControls
+        _G.PenguinFakeDeviceRemote:FireServer(controlType)
+    end)
+    if _G.PenguinFakeDeviceOk then
+        button.BackgroundColor3 = Color3.fromRGB(50, 200, 100)
+        showToast("已嘗試切換為 " .. tostring(controlType))
+        task.delay(0.5, function() if button and button.Parent then button.BackgroundColor3 = Color3.fromRGB(60, 60, 70) end end)
+    else
+        button.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+        warn("[裝置偽造] 發送失敗：" .. tostring(_G.PenguinFakeDeviceErr))
+        showToast("裝置偽造發送失敗")
+    end
+end
+_G.PenguinFakeDevicePcButton.Activated:Connect(function() _G.PenguinFakeDeviceSend(_G.PenguinFakeDevicePcButton, "MouseKeyboard") end)
+_G.PenguinFakeDevicePhoneButton.Activated:Connect(function() _G.PenguinFakeDeviceSend(_G.PenguinFakeDevicePhoneButton, "Touch") end)
+_G.PenguinFakeDeviceGamepadButton.Activated:Connect(function() _G.PenguinFakeDeviceSend(_G.PenguinFakeDeviceGamepadButton, "Gamepad") end)
+_G.PenguinFakeDeviceVrButton.Activated:Connect(function() _G.PenguinFakeDeviceSend(_G.PenguinFakeDeviceVrButton, "VR") end)
+_G.PenguinFakeDevicePageButton.Activated:Connect(function() closeAllMenus(); _G.PenguinFakeDeviceMenu.Visible = true end)
+_G.PenguinFakeDeviceDone.Activated:Connect(function() closeAllMenus(); _G.PenguinCompetitorMenu.Visible = true end)
 
 _G.PenguinCompetitorDone = createBtn(_G.PenguinCompetitorScroll, 650, "完成", Color3.fromRGB(92, 65, 76), 38)
 _G.PenguinCompetitorDone.ZIndex = 1300
@@ -3878,7 +3892,7 @@ end
 task.delay(4.2, function() _G.PenguinShowUpdateLog() end)
 
 -- ==================== 收尾 ====================
-allMenus = { main, timeMenu, skyMenu, perfMenu, otherMenu, weatherMenu, crosshairMenu, settingMenu, musicMenu, killSoundMenu, aiAimMenu, visualMenu, _G.PenguinCompetitorMenu, menuSettingsMenu }
+allMenus = { main, timeMenu, skyMenu, perfMenu, otherMenu, weatherMenu, crosshairMenu, settingMenu, musicMenu, killSoundMenu, aiAimMenu, visualMenu, _G.PenguinCompetitorMenu, _G.PenguinFakeDeviceMenu, menuSettingsMenu }
 UIS.InputBegan:Connect(function(input, processed)
     if processed then return end
     if input.KeyCode.Name == (menuSettings.hotkey or "I") then
