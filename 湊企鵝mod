@@ -910,6 +910,7 @@ do
     restoreSkyBtn.Activated:Connect(function() restoreOriginalSkyFn(false) end)
     skyY = skyY + 44
     local skyDone = createBtn(skyScroll, skyY, "完成", Color3.fromRGB(92, 65, 76), 38)
+    skyScroll.CanvasSize = UDim2.new(0, 0, 0, skyY + 55)
     skyDone.Activated:Connect(function() closeAllMenus(); main.Visible = true end)
     skyPageButton.Activated:Connect(function() closeAllMenus(); skyMenu.Visible = true end)
 end
