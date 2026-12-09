@@ -733,6 +733,17 @@ do
                 Up = "rbxassetid://78771072551043"
             }
         },
+        {
+            name = "天堂",
+            faces = {
+                Bk = "rbxassetid://7951826533",
+                Dn = "rbxassetid://7951706908",
+                Ft = "rbxassetid://7951694757",
+                Lf = "rbxassetid://7951697216",
+                Rt = "rbxassetid://7951700251",
+                Up = "rbxassetid://7951703855"
+            }
+        },
         { name = "灰色天空", sameId = "rbxassetid://99983698549660" }
     }
 
@@ -3131,6 +3142,17 @@ local function applySnapshot(data)
                 Lf = "rbxassetid://126430852451886",
                 Rt = "rbxassetid://106464391033928",
                 Up = "rbxassetid://78771072551043"
+            }
+        },
+        {
+            name = "天堂",
+            faces = {
+                Bk = "rbxassetid://7951826533",
+                Dn = "rbxassetid://7951706908",
+                Ft = "rbxassetid://7951694757",
+                Lf = "rbxassetid://7951697216",
+                Rt = "rbxassetid://7951700251",
+                Up = "rbxassetid://7951703855"
             }
         },
         { name = "灰色天空", sameId = "rbxassetid://99983698549660" }
