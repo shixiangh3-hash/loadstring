@@ -656,7 +656,6 @@ do
     createTitle(skyScroll, "天空")
 
     local skyPresets = {
-        { name = "粉红日落", sameId = "rbxassetid://151165214" },
         { name = "Skeleton 风格", sameId = "rbxassetid://169585459" },
         {
             name = "末日红天",
@@ -721,6 +720,17 @@ do
                 Lf = "rbxassetid://127625156082693",
                 Rt = "rbxassetid://92126106430527",
                 Up = "rbxassetid://133072754041041"
+            }
+        },
+        {
+            name = "黑洞",
+            faces = {
+                Bk = "rbxassetid://113762521116989",
+                Dn = "rbxassetid://102603072866368",
+                Ft = "rbxassetid://131589775898161",
+                Lf = "rbxassetid://126430852451886",
+                Rt = "rbxassetid://106464391033928",
+                Up = "rbxassetid://78771072551043"
             }
         },
         { name = "灰色天空", sameId = "rbxassetid://99983698549660" }
@@ -3081,8 +3091,7 @@ local function applySnapshot(data)
     if data.fogAmount then fogAmount = data.fogAmount end
     if data.skyName then
         local skyPresets = {
-            { name = "粉红日落", sameId = "rbxassetid://151165214" },
-            { name = "Skeleton 风格", sameId = "rbxassetid://169585459" },
+                { name = "Skeleton 风格", sameId = "rbxassetid://169585459" },
             { name = "末日红天", faces = { Bk = "rbxassetid://1012890", Dn = "rbxassetid://1012891", Ft = "rbxassetid://1012887", Lf = "rbxassetid://1012889", Rt = "rbxassetid://1012888", Up = "rbxassetid://1014449" } },
             { name = "c00lkidd", sameId = "rbxassetid://8408806737" },
             { name = "夜空", faces = { Bk = "rbxassetid://2503254921", Dn = "rbxassetid://2503255146", Ft = "rbxassetid://2503255274", Lf = "rbxassetid://2503255403", Rt = "rbxassetid://2503255557", Up = "rbxassetid://2503255747" }, isDark = true },
@@ -3111,6 +3120,17 @@ local function applySnapshot(data)
                 Lf = "rbxassetid://127625156082693",
                 Rt = "rbxassetid://92126106430527",
                 Up = "rbxassetid://133072754041041"
+            }
+        },
+        {
+            name = "黑洞",
+            faces = {
+                Bk = "rbxassetid://113762521116989",
+                Dn = "rbxassetid://102603072866368",
+                Ft = "rbxassetid://131589775898161",
+                Lf = "rbxassetid://126430852451886",
+                Rt = "rbxassetid://106464391033928",
+                Up = "rbxassetid://78771072551043"
             }
         },
         { name = "灰色天空", sameId = "rbxassetid://99983698549660" }
