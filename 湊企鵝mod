@@ -679,14 +679,14 @@ do
         { name = "Spongebob", sameId = "rbxassetid://92663158118274" },
         { name = "Matrix", sameId = "rbxassetid://191546360" },
         {
-            name = "和栗薰子",
+            name = "初音",
             faces = {
-                Up = "rbxassetid://132711967550566",   -- 上
-                Dn = "rbxassetid://115812201688294",   -- 下
-                Lf = "rbxassetid://73765120213551",    -- 左
-                Rt = "rbxassetid://74335932931472",    -- 右
-                Ft = "rbxassetid://107707952902864",   -- 前
-                Bk = "rbxassetid://83177945461088"     -- 後
+                Up = "rbxassetid://85974647956040",   -- 上
+                Dn = "rbxassetid://134940545211532",   -- 下
+                Lf = "rbxassetid://139664870060124",   -- 左
+                Rt = "rbxassetid://70582974246607",    -- 右
+                Ft = "rbxassetid://102169466794372",   -- 前
+                Bk = "rbxassetid://105009985064041"    -- 後
             }
         },
         {
@@ -3110,7 +3110,7 @@ local function applySnapshot(data)
             { name = "Nyan Cat", sameId = "rbxassetid://50767914" },
             { name = "Spongebob", sameId = "rbxassetid://92663158118274" },
             { name = "Matrix", sameId = "rbxassetid://191546360" },
-            { name = "和栗薰子", faces = { Bk = "rbxassetid://83177945461088", Dn = "rbxassetid://115812201688294", Ft = "rbxassetid://107707952902864", Lf = "rbxassetid://73765120213551", Rt = "rbxassetid://74335932931472", Up = "rbxassetid://132711967550566" } },
+            { name = "初音", faces = { Bk = "rbxassetid://105009985064041", Dn = "rbxassetid://134940545211532", Ft = "rbxassetid://102169466794372", Lf = "rbxassetid://139664870060124", Rt = "rbxassetid://70582974246607", Up = "rbxassetid://85974647956040" } },
             { name = "艾莉同學", faces = { Bk = "rbxassetid://119987361797380", Dn = "rbxassetid://99684349920858", Ft = "rbxassetid://91657063214797", Lf = "rbxassetid://95046210650708", Rt = "rbxassetid://117227067044100", Up = "rbxassetid://95118435793328" } },
             {
             name = "椎名真晝",
