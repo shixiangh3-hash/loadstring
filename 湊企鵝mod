@@ -712,6 +712,17 @@ do
                 Up = "rbxassetid://93313860561895"
             }
         },
+        {
+            name = "紫晴空",
+            faces = {
+                Bk = "rbxassetid://106771111577360",
+                Dn = "rbxassetid://120543510604286",
+                Ft = "rbxassetid://113323211871826",
+                Lf = "rbxassetid://127625156082693",
+                Rt = "rbxassetid://92126106430527",
+                Up = "rbxassetid://133072754041041"
+            }
+        },
         { name = "灰色天空", sameId = "rbxassetid://99983698549660" }
     }
 
@@ -3089,6 +3100,17 @@ local function applySnapshot(data)
                 Lf = "rbxassetid://98740246151701",
                 Rt = "rbxassetid://73315334019963",
                 Up = "rbxassetid://93313860561895"
+            }
+        },
+        {
+            name = "紫晴空",
+            faces = {
+                Bk = "rbxassetid://106771111577360",
+                Dn = "rbxassetid://120543510604286",
+                Ft = "rbxassetid://113323211871826",
+                Lf = "rbxassetid://127625156082693",
+                Rt = "rbxassetid://92126106430527",
+                Up = "rbxassetid://133072754041041"
             }
         },
         { name = "灰色天空", sameId = "rbxassetid://99983698549660" }
