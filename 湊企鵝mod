@@ -1,5 +1,5 @@
 --====================================================
--- 湊企鵝mod｜敵克製作 v3.3版本（更改子彈射速 + Silent Aim）
+-- 湊企鵝mod｜敵克製作 v3.3版本（子彈射速 + Silent Aim）（玩家功能修正版）
 --====================================================
 
 local Players = game:GetService("Players")
@@ -2098,7 +2098,7 @@ end
 
 -- ==================== 競爭者功能：分類頁面（no-local） ====================
 _G.PenguinCompetitorButton = createBtn(mainScroll, 770, "競爭者功能", Color3.fromRGB(125, 85, 70), 38)
-_G.PenguinCompetitorMenu = createMenu(320, 420, 1150)
+_G.PenguinCompetitorMenu = createMenu(320, 380, 720)
 _G.PenguinCompetitorScroll = _G.PenguinCompetitorMenu:FindFirstChild("Scroll")
 createTitle(_G.PenguinCompetitorScroll, "競爭者功能")
 _G.PenguinCompetitorScroll.ZIndex = 1250
@@ -2140,7 +2140,7 @@ _G.PenguinTexturePage.ZIndex = 1200
 _G.PenguinTexturePage.Visible = false
 _G.PenguinTexturePage.Parent = _G.PenguinCompetitorScroll
 _G.PenguinOtherPage = Instance.new("Frame")
-_G.PenguinOtherPage.Size = UDim2.new(1, -30, 0, 720)
+_G.PenguinOtherPage.Size = UDim2.new(1, -30, 0, 500)
 _G.PenguinOtherPage.Position = UDim2.fromOffset(15, 100)
 _G.PenguinOtherPage.BackgroundTransparency = 1
 _G.PenguinOtherPage.Active = false
@@ -2460,46 +2460,31 @@ _G.PenguinFakeDeviceVrButton.Activated:Connect(function() _G.PenguinFakeDeviceSe
 _G.PenguinFakeDevicePageButton.Activated:Connect(function() closeAllMenus(); _G.PenguinFakeDeviceMenu.Visible = true end)
 _G.PenguinFakeDeviceDone.Activated:Connect(function() closeAllMenus(); _G.PenguinCompetitorMenu.Visible = true end)
 
+
 -- ==================== 更改子彈射速 (Rivals 專用) ====================
 do
     _G.PenguinWeaponMods = {
-        FastShoot = false,
-        FullAuto = false,
-        RemoveSpread = false,
-        ReduceRecoil = false,
-        ReduceRecoilPct = 100,
-        AimSpeed = false,
-        AimSpeedPct = 300,
-        AimCooldown = false,
-        AimCooldownPct = 50,
-        installed = false,
-        enabled = false,
+        FastShoot = false, FullAuto = false, RemoveSpread = false,
+        ReduceRecoil = false, ReduceRecoilPct = 100,
+        AimSpeed = false, AimSpeedPct = 300,
+        AimCooldown = false, AimCooldownPct = 50,
+        installed = false, enabled = false,
         infoCache = setmetatable({}, { __mode = "k" }),
         fullAutoItems = setmetatable({}, { __mode = "k" }),
-        wrapped = {},
-        orig = {},
-        refs = {},
+        wrapped = {}, orig = {}, refs = {},
     }
-
     local function IsRivals()
         return game.PlaceId == 17625359962 or game.GameId == 6035872082
     end
-
     local function flags()
         local m = _G.PenguinWeaponMods
         return {
-            noSpread = m.RemoveSpread == true,
-            fastShoot = m.FastShoot == true,
-            fullAuto = m.FullAuto == true,
-            reduceRecoil = m.ReduceRecoil == true,
-            reduceRecoilPct = math.clamp(tonumber(m.ReduceRecoilPct) or 100, 0, 100) / 100,
-            aimSpeed = m.AimSpeed == true,
-            aimSpeedPct = math.clamp(tonumber(m.AimSpeedPct) or 300, 50, 500) / 100,
-            aimCooldown = m.AimCooldown == true,
-            aimCooldownPct = math.clamp(tonumber(m.AimCooldownPct) or 50, 1, 100) / 100,
+            noSpread = m.RemoveSpread, fastShoot = m.FastShoot, fullAuto = m.FullAuto,
+            reduceRecoil = m.ReduceRecoil, reduceRecoilPct = math.clamp(tonumber(m.ReduceRecoilPct) or 100, 0, 100) / 100,
+            aimSpeed = m.AimSpeed, aimSpeedPct = math.clamp(tonumber(m.AimSpeedPct) or 300, 50, 500) / 100,
+            aimCooldown = m.AimCooldown, aimCooldownPct = math.clamp(tonumber(m.AimCooldownPct) or 50, 1, 100) / 100,
         }
     end
-
     local function isLocalItem(item)
         if not item then return false end
         local f = item.ClientFighter
@@ -2507,67 +2492,43 @@ do
         if f.IsLocalPlayer == true then return true end
         return f.Player == Player
     end
-
     local function rememberInfo(info, key)
         if type(info) ~= "table" or info[key] == nil then return nil end
         local cache = _G.PenguinWeaponMods.infoCache[info]
-        if cache == nil then
-            cache = {}
-            _G.PenguinWeaponMods.infoCache[info] = cache
-        end
+        if cache == nil then cache = {}; _G.PenguinWeaponMods.infoCache[info] = cache end
         if cache[key] == nil then cache[key] = info[key] end
         return cache[key]
     end
-
     local function applyInfoOptions(item)
         local F = flags()
         local info = item and item.Info
         if type(info) ~= "table" then return end
-
         if F.fastShoot then
-            local recoil = rememberInfo(info, "ShootRecoil")
-            if recoil ~= nil then info.ShootRecoil = 0 end
-            local spread = rememberInfo(info, "ShootSpread")
-            if spread ~= nil then info.ShootSpread = 0 end
-            local proj = rememberInfo(info, "ProjectileSpeed")
-            if proj ~= nil then info.ProjectileSpeed = 99999999 end
-            for _, key in ipairs({"ShootCooldown", "QuickShotCooldown", "SpinCooldown", "DashCooldown", "Cooldown", "BuildCooldown", "AttackCooldown", "HeavyAttackCooldown", "BurstCooldown"}) do
-                local original = rememberInfo(info, key)
-                if original ~= nil then info[key] = 0 end
+            if rememberInfo(info, "ShootRecoil") ~= nil then info.ShootRecoil = 0 end
+            if rememberInfo(info, "ShootSpread") ~= nil then info.ShootSpread = 0 end
+            if rememberInfo(info, "ProjectileSpeed") ~= nil then info.ProjectileSpeed = 99999999 end
+            for _, key in ipairs({"ShootCooldown","QuickShotCooldown","SpinCooldown","DashCooldown","Cooldown","BuildCooldown","AttackCooldown","HeavyAttackCooldown","BurstCooldown"}) do
+                if rememberInfo(info, key) ~= nil then info[key] = 0 end
             end
         else
             local cache = _G.PenguinWeaponMods.infoCache[info]
-            if cache then
-                for k, v in pairs(cache) do
-                    pcall(function() info[k] = v end)
-                end
-            end
+            if cache then for k,v in pairs(cache) do pcall(function() info[k]=v end) end end
         end
-
         if F.reduceRecoil then
             local recoil = rememberInfo(info, "ShootRecoil")
-            if recoil ~= nil then
-                info.ShootRecoil = recoil * (1 - F.reduceRecoilPct)
-            end
+            if recoil ~= nil then info.ShootRecoil = recoil * (1 - F.reduceRecoilPct) end
         end
-
         if F.aimSpeed then
             local aimSpd = rememberInfo(info, "AimSpeed")
-            if aimSpd ~= nil then
-                info.AimSpeed = aimSpd * F.aimSpeedPct
-            end
+            if aimSpd ~= nil then info.AimSpeed = aimSpd * F.aimSpeedPct end
         end
-
         if F.aimCooldown then
-            for _, key in ipairs({"AimCooldown", "EquipCooldown", "UnequipCooldown"}) do
+            for _, key in ipairs({"AimCooldown","EquipCooldown","UnequipCooldown"}) do
                 local original = rememberInfo(info, key)
-                if original ~= nil then
-                    info[key] = original * F.aimCooldownPct
-                end
+                if original ~= nil then info[key] = original * F.aimCooldownPct end
             end
         end
     end
-
     local function getFullAutoDelay(item)
         local remaining = type(item._shoot_cooldown) == "number" and math.max(item._shoot_cooldown - tick(), 0) or 0
         if remaining > 0 then return math.clamp(remaining, 0.01, 1) end
@@ -2578,7 +2539,6 @@ do
         end
         return math.clamp(cooldown > 0 and cooldown or (1/60), 1/60, 1)
     end
-
     local function startFullAuto(item, input)
         if _G.PenguinWeaponMods.fullAutoItems[item] then return end
         _G.PenguinWeaponMods.fullAutoItems[item] = true
@@ -2598,11 +2558,9 @@ do
             _G.PenguinWeaponMods.fullAutoItems[item] = nil
         end)
     end
-
     local function install()
         if _G.PenguinWeaponMods.installed then return true end
         if not IsRivals() then return false end
-
         local R = _G.PenguinWeaponMods.refs
         local ok = pcall(function()
             local ps = Player:WaitForChild("PlayerScripts", 8)
@@ -2611,12 +2569,10 @@ do
             R.ClientItem = require(modules.ClientReplicatedClasses.ClientFighter.ClientItem)
             R.GunItem = require(itemTypes:WaitForChild("Gun", 8))
         end)
-
         if not ok or not R.ClientItem or not R.GunItem then
             _G.PenguinWeaponMods.installed = false
             return false
         end
-
         if not _G.PenguinWeaponMods.wrapped.ClientInput and type(R.ClientItem.Input) == "function" then
             _G.PenguinWeaponMods.orig.ClientInput = R.ClientItem.Input
             R.ClientItem.Input = function(self, input, ...)
@@ -2632,7 +2588,6 @@ do
             end
             _G.PenguinWeaponMods.wrapped.ClientInput = true
         end
-
         if not _G.PenguinWeaponMods.wrapped.Gun and type(R.GunItem.StartShooting) == "function" then
             _G.PenguinWeaponMods.orig.GunStartShooting = R.GunItem.StartShooting
             R.GunItem.StartShooting = function(self, ...)
@@ -2648,11 +2603,9 @@ do
             end
             _G.PenguinWeaponMods.wrapped.Gun = true
         end
-
         _G.PenguinWeaponMods.installed = true
         return true
     end
-
     local function update()
         if not IsRivals() then return end
         local F = flags()
@@ -2668,7 +2621,6 @@ do
             _G.PenguinWeaponMods.enabled = false
         end
     end
-
     local function toggleButton(btn, stateKey, onText, offText)
         btn.Activated:Connect(function()
             playClick()
@@ -2680,8 +2632,7 @@ do
             showToast((on and "已開啟：" or "已關閉：") .. onText:gsub("：已開啟", ""))
         end)
     end
-
-    -- UI
+    -- UI on Other page
     local wmTitle = Instance.new("TextLabel")
     wmTitle.Size = UDim2.new(1, -10, 0, 28)
     wmTitle.Position = UDim2.fromOffset(5, 350)
@@ -2694,35 +2645,30 @@ do
     wmTitle.Parent = _G.PenguinOtherPage
     addRGB(wmTitle, "TextColor3")
 
-    local FastShootBtn = createBtn(_G.PenguinOtherPage, 385, "Fast Shoot：關閉", Color3.fromRGB(70, 100, 120), 36)
-    FastShootBtn.ZIndex = 1300
-    toggleButton(FastShootBtn, "FastShoot", "Fast Shoot：已開啟", "Fast Shoot：關閉")
-
-    local FullAutoBtn = createBtn(_G.PenguinOtherPage, 428, "Full Auto：關閉", Color3.fromRGB(70, 100, 120), 36)
-    FullAutoBtn.ZIndex = 1300
-    toggleButton(FullAutoBtn, "FullAuto", "Full Auto：已開啟", "Full Auto：關閉")
-
-    local RemoveSpreadBtn = createBtn(_G.PenguinOtherPage, 471, "Remove Spread：關閉", Color3.fromRGB(70, 100, 120), 36)
-    RemoveSpreadBtn.ZIndex = 1300
-    toggleButton(RemoveSpreadBtn, "RemoveSpread", "Remove Spread：已開啟", "Remove Spread：關閉")
-
-    local ReduceRecoilBtn = createBtn(_G.PenguinOtherPage, 514, "Reduce Recoil：關閉", Color3.fromRGB(70, 100, 120), 36)
-    ReduceRecoilBtn.ZIndex = 1300
-    toggleButton(ReduceRecoilBtn, "ReduceRecoil", "Reduce Recoil：已開啟", "Reduce Recoil：關閉")
-
-    local AimSpeedBtn = createBtn(_G.PenguinOtherPage, 557, "Aim Speed Override：關閉", Color3.fromRGB(70, 100, 120), 36)
-    AimSpeedBtn.ZIndex = 1300
-    toggleButton(AimSpeedBtn, "AimSpeed", "Aim Speed Override：已開啟", "Aim Speed Override：關閉")
-
-    local AimCooldownBtn = createBtn(_G.PenguinOtherPage, 600, "Aim Cooldown Override：關閉", Color3.fromRGB(70, 100, 120), 36)
-    AimCooldownBtn.ZIndex = 1300
-    toggleButton(AimCooldownBtn, "AimCooldown", "Aim Cooldown Override：已開啟", "Aim Cooldown Override：關閉")
+    local b1 = createBtn(_G.PenguinOtherPage, 385, "Fast Shoot：關閉", Color3.fromRGB(70, 100, 120), 36)
+    b1.ZIndex = 1300
+    toggleButton(b1, "FastShoot", "Fast Shoot：已開啟", "Fast Shoot：關閉")
+    local b2 = createBtn(_G.PenguinOtherPage, 428, "Full Auto：關閉", Color3.fromRGB(70, 100, 120), 36)
+    b2.ZIndex = 1300
+    toggleButton(b2, "FullAuto", "Full Auto：已開啟", "Full Auto：關閉")
+    local b3 = createBtn(_G.PenguinOtherPage, 471, "Remove Spread：關閉", Color3.fromRGB(70, 100, 120), 36)
+    b3.ZIndex = 1300
+    toggleButton(b3, "RemoveSpread", "Remove Spread：已開啟", "Remove Spread：關閉")
+    local b4 = createBtn(_G.PenguinOtherPage, 514, "Reduce Recoil：關閉", Color3.fromRGB(70, 100, 120), 36)
+    b4.ZIndex = 1300
+    toggleButton(b4, "ReduceRecoil", "Reduce Recoil：已開啟", "Reduce Recoil：關閉")
+    local b5 = createBtn(_G.PenguinOtherPage, 557, "Aim Speed Override：關閉", Color3.fromRGB(70, 100, 120), 36)
+    b5.ZIndex = 1300
+    toggleButton(b5, "AimSpeed", "Aim Speed Override：已開啟", "Aim Speed Override：關閉")
+    local b6 = createBtn(_G.PenguinOtherPage, 600, "Aim Cooldown Override：關閉", Color3.fromRGB(70, 100, 120), 36)
+    b6.ZIndex = 1300
+    toggleButton(b6, "AimCooldown", "Aim Cooldown Override：已開啟", "Aim Cooldown Override：關閉")
 
     local wmHint = Instance.new("TextLabel")
     wmHint.Size = UDim2.new(1, -10, 0, 50)
     wmHint.Position = UDim2.fromOffset(5, 645)
     wmHint.BackgroundTransparency = 1
-    wmHint.Text = "僅在 Rivals 生效。Fast Shoot 會大幅提升射速並移除後座力/散彈。\n建議搭配使用。"
+    wmHint.Text = "僅在 Rivals 生效。Fast Shoot 會大幅提升射速並移除後座力/散彈。"
     wmHint.TextColor3 = Color3.fromRGB(170, 180, 200)
     wmHint.TextSize = 11
     wmHint.Font = Enum.Font.Gotham
@@ -2733,20 +2679,15 @@ do
 
     _G.PenguinOtherPage.Size = UDim2.new(1, -30, 0, 720)
     pcall(function()
-        local scroll = _G.PenguinCompetitorScroll
-        if scroll then
-            scroll.CanvasSize = UDim2.new(0, 0, 0, 1100)
+        if _G.PenguinCompetitorScroll then
+            _G.PenguinCompetitorScroll.CanvasSize = UDim2.new(0, 0, 0, 1100)
         end
     end)
-
     print("[湊企鵝mod] 更改子彈射速 (Rivals) 已載入")
 end
 
-
-
-_G.PenguinCompetitorDone = createBtn(_G.PenguinCompetitorScroll, 1020, "完成", Color3.fromRGB(92, 65, 76), 38)
+_G.PenguinCompetitorDone = createBtn(_G.PenguinCompetitorScroll, 650, "完成", Color3.fromRGB(92, 65, 76), 38)
 _G.PenguinCompetitorDone.ZIndex = 1300
-_G.PenguinCompetitorDone.Size = UDim2.new(1, -30, 0, 38)
 _G.PenguinCompetitorButton.Activated:Connect(function() closeAllMenus(); _G.PenguinCompetitorMenu.Visible = true end)
 _G.PenguinCompetitorTabSkin.Activated:Connect(function() _G.PenguinSkinPage.Visible = true; _G.PenguinTexturePage.Visible = false; _G.PenguinOtherPage.Visible = false end)
 _G.PenguinCompetitorTabTexture.Activated:Connect(function() _G.PenguinSkinPage.Visible = false; _G.PenguinTexturePage.Visible = true; _G.PenguinOtherPage.Visible = false end)
@@ -3931,25 +3872,18 @@ local function setupAIAim()
         silentBtn.Text = silentAimEnabled and "Silent Aim：開啟" or "Silent Aim：關閉"
         silentBtn.BackgroundColor3 = silentAimEnabled and Color3.fromRGB(50, 200, 100) or Color3.fromRGB(200, 50, 50)
     end
-
     toggleBtn.Activated:Connect(function()
         aimEnabled = not aimEnabled
-        if aimEnabled then
-            silentAimEnabled = false -- 互斥：開啟自瞄就關閉 Silent Aim
-        end
+        if aimEnabled then silentAimEnabled = false end
         refreshAimButtons()
         showToast(aimEnabled and "自瞄已開啟（Silent Aim 已關閉）" or "自瞄已關閉")
     end)
-
     silentBtn.Activated:Connect(function()
         silentAimEnabled = not silentAimEnabled
-        if silentAimEnabled then
-            aimEnabled = false -- 互斥：開啟 Silent Aim 就關閉自瞄
-        end
+        if silentAimEnabled then aimEnabled = false end
         refreshAimButtons()
         showToast(silentAimEnabled and "Silent Aim 已開啟（自瞄已關閉）" or "Silent Aim 已關閉")
     end)
-
     fovBtn.Activated:Connect(function()
         showFOV = not showFOV
         fovBtn.Text = showFOV and "顯示 FOV 圓圈：開啟" or "顯示 FOV 圓圈：關閉"
@@ -3983,23 +3917,17 @@ local function setupAIAim()
         end
     end)
 
-    -- Silent Aim：不轉鏡頭，只在射擊時把子彈導向 FOV 內目標的選定部位
     local silentTargetPart = nil
     RunService.RenderStepped:Connect(function()
         silentTargetPart = nil
         if not silentAimEnabled then return end
-        local target = getTarget() -- 已同步 FOV 圓圈大小 + 部位 + 穿牆檢測
-        if target then
-            silentTargetPart = target
-        end
+        local target = getTarget()
+        if target then silentTargetPart = target end
     end)
-
-    -- 嘗試 Hook 常見射擊方向（Mouse.Hit / 相機 LookVector 在開火瞬間）
     local function applySilentAimOnShot()
         if not silentAimEnabled or not silentTargetPart then return end
         local cam = workspace.CurrentCamera
         if not cam then return end
-        -- 原理：射擊當下把相機短暫對準目標部位，讓子彈方向被導向該部位，再立刻還原（玩家幾乎感覺不到轉鏡）
         local original = cam.CFrame
         pcall(function()
             cam.CFrame = CFrame.new(cam.CFrame.Position, silentTargetPart.Position)
@@ -4010,7 +3938,6 @@ local function setupAIAim()
             end)
         end)
     end
-
     UIS.InputBegan:Connect(function(input, processed)
         if processed then return end
         if not silentAimEnabled then return end
@@ -4044,10 +3971,8 @@ local function setupAIAim()
         fovRadius = math.clamp(tonumber(data.radius) or 150, 4, 400)
         toggleBtn.Text = aimEnabled and "自瞄：開啟" or "自瞄：關閉"
         toggleBtn.BackgroundColor3 = aimEnabled and Color3.fromRGB(50, 200, 100) or Color3.fromRGB(200, 50, 50)
-        if silentBtn then
-            silentBtn.Text = silentAimEnabled and "Silent Aim：開啟" or "Silent Aim：關閉"
-            silentBtn.BackgroundColor3 = silentAimEnabled and Color3.fromRGB(50, 200, 100) or Color3.fromRGB(200, 50, 50)
-        end
+        silentBtn.Text = silentAimEnabled and "Silent Aim：開啟" or "Silent Aim：關閉"
+        silentBtn.BackgroundColor3 = silentAimEnabled and Color3.fromRGB(50, 200, 100) or Color3.fromRGB(200, 50, 50)
         fovBtn.Text = showFOV and "顯示 FOV 圓圈：開啟" or "顯示 FOV 圓圈：關閉"
         fovBtn.BackgroundColor3 = showFOV and Color3.fromRGB(50, 200, 100) or Color3.fromRGB(200, 50, 50)
         turnBtn.Text = hardTurn and "強制角色轉向：開啟" or "強制角色轉向：關閉"
@@ -4349,7 +4274,7 @@ setupVisual()
 
 -- ==================== 啟動後更新日誌 ====================
 _G.PenguinUpdateLogFile = "PenguinMod_HideUpdateLog_v2.json"
-_G.PenguinUpdateLogVersion = "2026-12-11-silent-aim-v33"
+_G.PenguinUpdateLogVersion = "2026-12-05-remove-autoload-v32"
 _G.PenguinUpdateLogHidden = false
 pcall(function()
     if readfile and isfile and isfile(_G.PenguinUpdateLogFile) then
@@ -4421,12 +4346,7 @@ _G.PenguinShowUpdateLog = function()
     _G.PenguinUpdateLogText.Size = UDim2.new(1, -28, 0, 218)
     _G.PenguinUpdateLogText.Position = UDim2.fromOffset(14, 80)
     _G.PenguinUpdateLogText.BackgroundTransparency = 1
-    _G.PenguinUpdateLogText.Text = "本次更新 v3.3
-・AI輔助瞄準：新增 Silent Aim（與自瞄互斥）
-・同步 FOV 圓圈與瞄準部位
-・競爭者其他：更改子彈射速
-
-注意：Silent Aim / 子彈功能僅在 Rivals 較有效。"
+    _G.PenguinUpdateLogText.Text = "本次更新\n・玩家分頁：速度、跳躍力道、穿牆、無限跳。\n・選單設定已移到玩家分頁下面。\n・修復存檔載入：會重新執行已保存的外部 loadstring 功能。\n\n競爭者功能仍包含皮膚、紋理包、其他與裝置偽造頁面。"
     _G.PenguinUpdateLogText.TextColor3 = Color3.fromRGB(225, 230, 240)
     _G.PenguinUpdateLogText.TextSize = 12
     _G.PenguinUpdateLogText.Font = Enum.Font.Gotham
@@ -4479,4 +4399,4 @@ UIS.InputBegan:Connect(function(input, processed)
 end)
 
 
-print("湊企鵝mod：敵克製作 v3.3版本已載入（Silent Aim + 子彈射速）")
+print("湊企鵝mod：敵克製作 v3.3版本已載入（子彈射速 + Silent Aim）")
