@@ -2783,8 +2783,8 @@ do
         PrimaryEnabled = true,
         SecondaryEnabled = true,
         MeleeEnabled = true,
-        OnEmpty = "SwapOrReload", -- Reload / Swap / SwapOrReload
-        EvasionMode = "Off", -- Off / Random / Translocate
+        OnEmpty = "切槍或換彈", -- Reload / Swap / SwapOrReload
+        EvasionMode = "關閉", -- Off / Random / Translocate
         RandomRadius = 100,
         TranslocateOffset = -5,
         running = false,
@@ -2913,27 +2913,27 @@ do
     end
 
     -- UI build
-    rageY = rageTitle("── Rage Bot (Rivals) ──", rageY)
-    rageY = rageHint("激進自動鎖定與射擊。僅在 Rivals 生效。功能盡量還原原版原理。", rageY)
+    rageY = rageTitle("── Rage Bot（競爭者專用）──", rageY)
+    rageY = rageHint("激進自動鎖定與射擊。僅在 Rivals 生效，功能盡量還原原版原理。", rageY)
 
-    rageY = rageTitle("Activation", rageY)
-    rageY = makeToggle("Enable Ragebot", "Enabled", rageY)
-    rageY = makeToggle("Prioritize Hackers", "PrioritizeHackers", rageY)
-    rageY = makeToggle("Utilize Health Lead", "UtilizeHealthLead", rageY)
-    rageY = makeSlider("Stability", "Stability", 0, 1.5, 0.001, rageY)
-    rageY = makeSlider("Shoot Frames", "ShootFrames", 1, 5, 1, rageY)
+    rageY = rageTitle("啟動設定", rageY)
+    rageY = makeToggle("啟用 Ragebot", "Enabled", rageY)
+    rageY = makeToggle("優先鎖定外掛玩家", "PrioritizeHackers", rageY)
+    rageY = makeToggle("利用血量領先", "UtilizeHealthLead", rageY)
+    rageY = makeSlider("穩定度", "穩定度", 0, 1.5, 0.001, rageY)
+    rageY = makeSlider("射擊幀數", "ShootFrames", 1, 5, 1, rageY)
 
-    rageY = rageTitle("Weapon Strategy", rageY)
-    rageY = makeToggle("Primary Enabled", "PrimaryEnabled", rageY, true)
-    rageY = makeToggle("Secondary Enabled", "SecondaryEnabled", rageY, true)
-    rageY = makeToggle("Melee Enabled", "MeleeEnabled", rageY, true)
+    rageY = rageTitle("武器策略", rageY)
+    rageY = makeToggle("主武器啟用", "PrimaryEnabled", rageY, true)
+    rageY = makeToggle("副武器啟用", "SecondaryEnabled", rageY, true)
+    rageY = makeToggle("近戰啟用", "MeleeEnabled", rageY, true)
 
     -- On Empty buttons
     local onEmptyLabel = Instance.new("TextLabel")
     onEmptyLabel.Size = UDim2.new(1, -10, 0, 20)
     onEmptyLabel.Position = UDim2.fromOffset(5, rageY)
     onEmptyLabel.BackgroundTransparency = 1
-    onEmptyLabel.Text = "On Empty：" .. R.OnEmpty
+    onEmptyLabel.Text = "沒子彈時：" .. ({Reload="換彈", Swap="切槍", SwapOrReload="切槍或換彈"})[R.OnEmpty] or R.OnEmpty
     onEmptyLabel.TextColor3 = Color3.fromRGB(210, 215, 230)
     onEmptyLabel.TextSize = 13
     onEmptyLabel.Font = Enum.Font.Gotham
@@ -2942,7 +2942,7 @@ do
     onEmptyLabel.Parent = _G.PenguinRagePage
     rageY = rageY + 24
 
-    local onEmptyOpts = {"Reload", "Swap", "SwapOrReload"}
+    local onEmptyOpts = {"換彈", "切槍", "切槍或換彈"}
     for i, opt in ipairs(onEmptyOpts) do
         local b = createBtn(_G.PenguinRagePage, rageY, opt, Color3.fromRGB(60, 70, 95), 30)
         b.Size = UDim2.fromOffset(90, 30)
@@ -2951,18 +2951,19 @@ do
         b.Activated:Connect(function()
             playClick()
             R.OnEmpty = opt
-            onEmptyLabel.Text = "On Empty：" .. opt
-            showToast("On Empty → " .. opt)
+            local cn = ({Reload="換彈", Swap="切槍", SwapOrReload="切槍或換彈"})[opt] or opt
+            onEmptyLabel.Text = "沒子彈時：" .. cn
+            showToast("沒子彈時 → " .. cn)
         end)
     end
     rageY = rageY + 40
 
-    rageY = rageTitle("Evasion", rageY)
+    rageY = rageTitle("閃避設定", rageY)
     local evasionLabel = Instance.new("TextLabel")
     evasionLabel.Size = UDim2.new(1, -10, 0, 20)
     evasionLabel.Position = UDim2.fromOffset(5, rageY)
     evasionLabel.BackgroundTransparency = 1
-    evasionLabel.Text = "Evasion Mode：" .. R.EvasionMode
+    evasionLabel.Text = "閃避模式：" .. ({Off="關閉", Random="隨機", Translocate="瞬移"})[R.EvasionMode] or R.EvasionMode
     evasionLabel.TextColor3 = Color3.fromRGB(210, 215, 230)
     evasionLabel.TextSize = 13
     evasionLabel.Font = Enum.Font.Gotham
@@ -2971,7 +2972,7 @@ do
     evasionLabel.Parent = _G.PenguinRagePage
     rageY = rageY + 24
 
-    local evasionOpts = {"Off", "Random", "Translocate"}
+    local evasionOpts = {"關閉", "隨機", "瞬移"}
     for i, opt in ipairs(evasionOpts) do
         local b = createBtn(_G.PenguinRagePage, rageY, opt, Color3.fromRGB(60, 70, 95), 30)
         b.Size = UDim2.fromOffset(90, 30)
@@ -2980,13 +2981,14 @@ do
         b.Activated:Connect(function()
             playClick()
             R.EvasionMode = opt
-            evasionLabel.Text = "Evasion Mode：" .. opt
-            showToast("Evasion → " .. opt)
+            local cn = ({Off="關閉", Random="隨機", Translocate="瞬移"})[opt] or opt
+            evasionLabel.Text = "閃避模式：" .. cn
+            showToast("閃避模式 → " .. cn)
         end)
     end
     rageY = rageY + 40
-    rageY = makeSlider("Random Base Radius", "RandomRadius", 5, 200, 1, rageY)
-    rageY = makeSlider("Translocate Offset", "TranslocateOffset", -5, 5, 0.1, rageY)
+    rageY = makeSlider("隨機半徑", "RandomRadius", 5, 200, 1, rageY)
+    rageY = makeSlider("瞬移偏移", "TranslocateOffset", -5, 5, 0.1, rageY)
 
     -- ========== 後端邏輯（簡化但盡量還原原理） ==========
     local function isRivals()
@@ -3081,7 +3083,7 @@ do
             lastShot = now
 
             -- Simple evasion
-            if R.EvasionMode == "Random" and Player.Character then
+            if R.EvasionMode == "隨機" and Player.Character then
                 local root = Player.Character:FindFirstChild("HumanoidRootPart")
                 if root and math.random() < 0.08 then
                     local offset = Vector3.new(
@@ -3093,7 +3095,7 @@ do
                         root.CFrame = root.CFrame + offset
                     end)
                 end
-            elseif R.EvasionMode == "Translocate" and Player.Character then
+            elseif R.EvasionMode == "瞬移" and Player.Character then
                 local root = Player.Character:FindFirstChild("HumanoidRootPart")
                 if root and math.random() < 0.05 then
                     pcall(function()
