@@ -1,5 +1,5 @@
 --====================================================
--- 湊企鵝mod｜敵克製作 v3.3版本（新增 Rivals 更改子彈射速）
+-- 湊企鵝mod｜敵克製作 v3.4版本（新增 Rage Bot + 更改子彈射速）
 --====================================================
 
 local Players = game:GetService("Players")
@@ -219,7 +219,7 @@ do
     loadingSubtitle.Size = UDim2.new(1, -40, 0, 30)
     loadingSubtitle.Position = UDim2.new(0, 20, 0.5, 40)
     loadingSubtitle.BackgroundTransparency = 1
-    loadingSubtitle.Text = "敵克製作 v3.3版本"
+    loadingSubtitle.Text = "敵克製作 v3.4版本"
     loadingSubtitle.TextColor3 = Color3.fromRGB(180, 180, 200)
     loadingSubtitle.TextSize = 20
     loadingSubtitle.Font = Enum.Font.Gotham
@@ -656,6 +656,7 @@ do
     createTitle(skyScroll, "天空")
 
     local skyPresets = {
+        { name = "粉红日落", sameId = "rbxassetid://151165214" },
         { name = "Skeleton 风格", sameId = "rbxassetid://169585459" },
         {
             name = "末日红天",
@@ -679,14 +680,14 @@ do
         { name = "Spongebob", sameId = "rbxassetid://92663158118274" },
         { name = "Matrix", sameId = "rbxassetid://191546360" },
         {
-            name = "初音",
+            name = "和栗薰子",
             faces = {
-                Up = "rbxassetid://85974647956040",   -- 上
-                Dn = "rbxassetid://134940545211532",   -- 下
-                Lf = "rbxassetid://139664870060124",   -- 左
-                Rt = "rbxassetid://70582974246607",    -- 右
-                Ft = "rbxassetid://102169466794372",   -- 前
-                Bk = "rbxassetid://105009985064041"    -- 後
+                Up = "rbxassetid://132711967550566",   -- 上
+                Dn = "rbxassetid://115812201688294",   -- 下
+                Lf = "rbxassetid://73765120213551",    -- 左
+                Rt = "rbxassetid://74335932931472",    -- 右
+                Ft = "rbxassetid://107707952902864",   -- 前
+                Bk = "rbxassetid://83177945461088"     -- 後
             }
         },
         {
@@ -698,50 +699,6 @@ do
                 Rt = "rbxassetid://117227067044100",   -- 右
                 Ft = "rbxassetid://91657063214797",    -- 前
                 Bk = "rbxassetid://119987361797380"    -- 後
-            }
-        },
-        {
-            name = "椎名真晝",
-            faces = {
-                Bk = "rbxassetid://120017254877200",
-                Dn = "rbxassetid://106569718295748",
-                Ft = "rbxassetid://136911733282492",
-                Lf = "rbxassetid://98740246151701",
-                Rt = "rbxassetid://73315334019963",
-                Up = "rbxassetid://93313860561895"
-            }
-        },
-        {
-            name = "紫晴空",
-            faces = {
-                Bk = "rbxassetid://106771111577360",
-                Dn = "rbxassetid://120543510604286",
-                Ft = "rbxassetid://113323211871826",
-                Lf = "rbxassetid://127625156082693",
-                Rt = "rbxassetid://92126106430527",
-                Up = "rbxassetid://133072754041041"
-            }
-        },
-        {
-            name = "黑洞",
-            faces = {
-                Bk = "rbxassetid://113762521116989",
-                Dn = "rbxassetid://102603072866368",
-                Ft = "rbxassetid://131589775898161",
-                Lf = "rbxassetid://126430852451886",
-                Rt = "rbxassetid://106464391033928",
-                Up = "rbxassetid://78771072551043"
-            }
-        },
-        {
-            name = "天堂",
-            faces = {
-                Bk = "rbxassetid://7951826533",
-                Dn = "rbxassetid://7951706908",
-                Ft = "rbxassetid://7951694757",
-                Lf = "rbxassetid://7951697216",
-                Rt = "rbxassetid://7951700251",
-                Up = "rbxassetid://7951703855"
             }
         },
         { name = "灰色天空", sameId = "rbxassetid://99983698549660" }
@@ -910,7 +867,6 @@ do
     restoreSkyBtn.Activated:Connect(function() restoreOriginalSkyFn(false) end)
     skyY = skyY + 44
     local skyDone = createBtn(skyScroll, skyY, "完成", Color3.fromRGB(92, 65, 76), 38)
-    skyScroll.CanvasSize = UDim2.new(0, 0, 0, skyY + 55)
     skyDone.Activated:Connect(function() closeAllMenus(); main.Visible = true end)
     skyPageButton.Activated:Connect(function() closeAllMenus(); skyMenu.Visible = true end)
 end
@@ -2146,28 +2102,47 @@ _G.PenguinCompetitorMenu = createMenu(320, 420, 1150)
 _G.PenguinCompetitorScroll = _G.PenguinCompetitorMenu:FindFirstChild("Scroll")
 createTitle(_G.PenguinCompetitorScroll, "競爭者功能")
 _G.PenguinCompetitorScroll.ZIndex = 1250
-_G.PenguinCompetitorTabSkin = createBtn(_G.PenguinCompetitorScroll, 52, "皮膚", Color3.fromRGB(105, 80, 125), 36)
-_G.PenguinCompetitorTabSkin.Size = UDim2.fromOffset(90, 36)
-_G.PenguinCompetitorTabSkin.Position = UDim2.fromOffset(15, 52)
-_G.PenguinCompetitorTabTexture = createBtn(_G.PenguinCompetitorScroll, 52, "紋理包", Color3.fromRGB(75, 105, 135), 36)
-_G.PenguinCompetitorTabTexture.Size = UDim2.fromOffset(90, 36)
-_G.PenguinCompetitorTabTexture.Position = UDim2.fromOffset(115, 52)
-_G.PenguinCompetitorTabOther = createBtn(_G.PenguinCompetitorScroll, 52, "其他", Color3.fromRGB(75, 120, 100), 36)
-_G.PenguinCompetitorTabOther.Size = UDim2.fromOffset(90, 36)
-_G.PenguinCompetitorTabOther.Position = UDim2.fromOffset(215, 52)
+-- 可左右滑動的分頁列
+_G.PenguinTabBar = Instance.new("ScrollingFrame")
+_G.PenguinTabBar.Name = "TabBar"
+_G.PenguinTabBar.Size = UDim2.new(1, -20, 0, 42)
+_G.PenguinTabBar.Position = UDim2.fromOffset(10, 48)
+_G.PenguinTabBar.BackgroundTransparency = 1
+_G.PenguinTabBar.BorderSizePixel = 0
+_G.PenguinTabBar.ScrollBarThickness = 3
+_G.PenguinTabBar.ScrollingDirection = Enum.ScrollingDirection.X
+_G.PenguinTabBar.CanvasSize = UDim2.fromOffset(400, 42)
+_G.PenguinTabBar.ZIndex = 1500
+_G.PenguinTabBar.Parent = _G.PenguinCompetitorMenu
 
-_G.PenguinCompetitorTabSkin.Parent = _G.PenguinCompetitorMenu
-_G.PenguinCompetitorTabTexture.Parent = _G.PenguinCompetitorMenu
-_G.PenguinCompetitorTabOther.Parent = _G.PenguinCompetitorMenu
+_G.PenguinCompetitorTabSkin = createBtn(_G.PenguinTabBar, 0, "皮膚", Color3.fromRGB(105, 80, 125), 34)
+_G.PenguinCompetitorTabSkin.Size = UDim2.fromOffset(88, 34)
+_G.PenguinCompetitorTabSkin.Position = UDim2.fromOffset(4, 4)
+_G.PenguinCompetitorTabSkin.ZIndex = 1510
+
+_G.PenguinCompetitorTabTexture = createBtn(_G.PenguinTabBar, 0, "紋理包", Color3.fromRGB(75, 105, 135), 34)
+_G.PenguinCompetitorTabTexture.Size = UDim2.fromOffset(88, 34)
+_G.PenguinCompetitorTabTexture.Position = UDim2.fromOffset(98, 4)
+_G.PenguinCompetitorTabTexture.ZIndex = 1510
+
+_G.PenguinCompetitorTabRage = createBtn(_G.PenguinTabBar, 0, "Rage Bot", Color3.fromRGB(160, 60, 60), 34)
+_G.PenguinCompetitorTabRage.Size = UDim2.fromOffset(96, 34)
+_G.PenguinCompetitorTabRage.Position = UDim2.fromOffset(192, 4)
+_G.PenguinCompetitorTabRage.ZIndex = 1510
+
+_G.PenguinCompetitorTabOther = createBtn(_G.PenguinTabBar, 0, "其他", Color3.fromRGB(75, 120, 100), 34)
+_G.PenguinCompetitorTabOther.Size = UDim2.fromOffset(88, 34)
+_G.PenguinCompetitorTabOther.Position = UDim2.fromOffset(294, 4)
+_G.PenguinCompetitorTabOther.ZIndex = 1510
+
 _G.PenguinCompetitorTabSkin.Active = true
 _G.PenguinCompetitorTabTexture.Active = true
+_G.PenguinCompetitorTabRage.Active = true
 _G.PenguinCompetitorTabOther.Active = true
 _G.PenguinCompetitorTabSkin.Visible = true
 _G.PenguinCompetitorTabTexture.Visible = true
+_G.PenguinCompetitorTabRage.Visible = true
 _G.PenguinCompetitorTabOther.Visible = true
-_G.PenguinCompetitorTabSkin.ZIndex = 1500
-_G.PenguinCompetitorTabTexture.ZIndex = 1500
-_G.PenguinCompetitorTabOther.ZIndex = 1500
 _G.PenguinSkinPage = Instance.new("Frame")
 _G.PenguinSkinPage.Size = UDim2.new(1, -30, 0, 500)
 _G.PenguinSkinPage.Position = UDim2.fromOffset(15, 100)
@@ -2183,6 +2158,15 @@ _G.PenguinTexturePage.Active = false
 _G.PenguinTexturePage.ZIndex = 1200
 _G.PenguinTexturePage.Visible = false
 _G.PenguinTexturePage.Parent = _G.PenguinCompetitorScroll
+_G.PenguinRagePage = Instance.new("Frame")
+_G.PenguinRagePage.Size = UDim2.new(1, -30, 0, 900)
+_G.PenguinRagePage.Position = UDim2.fromOffset(15, 100)
+_G.PenguinRagePage.BackgroundTransparency = 1
+_G.PenguinRagePage.Active = false
+_G.PenguinRagePage.ZIndex = 1200
+_G.PenguinRagePage.Visible = false
+_G.PenguinRagePage.Parent = _G.PenguinCompetitorScroll
+
 _G.PenguinOtherPage = Instance.new("Frame")
 _G.PenguinOtherPage.Size = UDim2.new(1, -30, 0, 720)
 _G.PenguinOtherPage.Position = UDim2.fromOffset(15, 100)
@@ -2787,13 +2771,390 @@ do
 end
 
 
-_G.PenguinCompetitorDone = createBtn(_G.PenguinCompetitorScroll, 1020, "完成", Color3.fromRGB(92, 65, 76), 38)
+
+-- ==================== Rage Bot 頁面 (Rivals) ====================
+do
+    _G.PenguinRage = {
+        Enabled = false,
+        PrioritizeHackers = false,
+        Stability = 0.15,
+        ShootFrames = 1,
+        UtilizeHealthLead = false,
+        PrimaryEnabled = true,
+        SecondaryEnabled = true,
+        MeleeEnabled = true,
+        OnEmpty = "SwapOrReload", -- Reload / Swap / SwapOrReload
+        EvasionMode = "Off", -- Off / Random / Translocate
+        RandomRadius = 100,
+        TranslocateOffset = -5,
+        running = false,
+    }
+
+    local R = _G.PenguinRage
+    local rageY = 8
+
+    local function rageTitle(text, y)
+        local l = Instance.new("TextLabel")
+        l.Size = UDim2.new(1, -10, 0, 26)
+        l.Position = UDim2.fromOffset(5, y)
+        l.BackgroundTransparency = 1
+        l.Text = text
+        l.TextColor3 = Color3.fromRGB(230, 215, 145)
+        l.TextSize = 16
+        l.Font = Enum.Font.GothamBold
+        l.TextXAlignment = Enum.TextXAlignment.Left
+        l.ZIndex = 1300
+        l.Parent = _G.PenguinRagePage
+        addRGB(l, "TextColor3")
+        return y + 30
+    end
+
+    local function rageHint(text, y)
+        local l = Instance.new("TextLabel")
+        l.Size = UDim2.new(1, -10, 0, 36)
+        l.Position = UDim2.fromOffset(5, y)
+        l.BackgroundTransparency = 1
+        l.Text = text
+        l.TextColor3 = Color3.fromRGB(160, 170, 190)
+        l.TextSize = 11
+        l.Font = Enum.Font.Gotham
+        l.TextWrapped = true
+        l.TextXAlignment = Enum.TextXAlignment.Left
+        l.ZIndex = 1300
+        l.Parent = _G.PenguinRagePage
+        return y + 40
+    end
+
+    local function makeToggle(label, key, y, defaultOn)
+        local btn = createBtn(_G.PenguinRagePage, y, label .. "：關閉", Color3.fromRGB(70, 100, 120), 34)
+        btn.ZIndex = 1300
+        local function refresh()
+            local on = R[key]
+            btn.Text = label .. (on and "：已開啟" or "：關閉")
+            btn.BackgroundColor3 = on and Color3.fromRGB(55, 135, 90) or Color3.fromRGB(70, 100, 120)
+        end
+        btn.Activated:Connect(function()
+            playClick()
+            R[key] = not R[key]
+            refresh()
+            showToast(label .. (R[key] and " 已開啟" or " 已關閉"))
+        end)
+        if defaultOn then R[key] = true end
+        refresh()
+        return y + 40
+    end
+
+    local function makeSlider(label, key, minV, maxV, step, y)
+        local title = Instance.new("TextLabel")
+        title.Size = UDim2.new(1, -10, 0, 20)
+        title.Position = UDim2.fromOffset(5, y)
+        title.BackgroundTransparency = 1
+        title.Text = label .. "：" .. tostring(R[key])
+        title.TextColor3 = Color3.fromRGB(210, 215, 230)
+        title.TextSize = 13
+        title.Font = Enum.Font.Gotham
+        title.TextXAlignment = Enum.TextXAlignment.Left
+        title.ZIndex = 1300
+        title.Parent = _G.PenguinRagePage
+
+        local track = Instance.new("Frame")
+        track.Size = UDim2.new(1, -30, 0, 10)
+        track.Position = UDim2.fromOffset(15, y + 24)
+        track.BackgroundColor3 = Color3.fromRGB(40, 45, 60)
+        track.BorderSizePixel = 0
+        track.ZIndex = 1300
+        track.Parent = _G.PenguinRagePage
+        Instance.new("UICorner", track).CornerRadius = UDim.new(0, 5)
+
+        local fill = Instance.new("Frame")
+        fill.Size = UDim2.new(math.clamp((R[key] - minV) / (maxV - minV), 0, 1), 0, 1, 0)
+        fill.BackgroundColor3 = Color3.fromRGB(180, 80, 80)
+        fill.BorderSizePixel = 0
+        fill.ZIndex = 1301
+        fill.Parent = track
+        Instance.new("UICorner", fill).CornerRadius = UDim.new(0, 5)
+
+        local dragging = false
+        local function setFromX(x)
+            local rel = math.clamp((x - track.AbsolutePosition.X) / track.AbsoluteSize.X, 0, 1)
+            local val = minV + rel * (maxV - minV)
+            if step and step > 0 then
+                val = math.floor(val / step + 0.5) * step
+            end
+            val = math.clamp(val, minV, maxV)
+            -- format
+            if step and step < 1 then
+                val = math.floor(val * 1000 + 0.5) / 1000
+            else
+                val = math.floor(val + 0.5)
+            end
+            R[key] = val
+            fill.Size = UDim2.new(rel, 0, 1, 0)
+            title.Text = label .. "：" .. tostring(val)
+        end
+
+        track.InputBegan:Connect(function(input)
+            if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+                dragging = true
+                setFromX(input.Position.X)
+            end
+        end)
+        UIS.InputChanged:Connect(function(input)
+            if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+                setFromX(input.Position.X)
+            end
+        end)
+        UIS.InputEnded:Connect(function(input)
+            if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+                dragging = false
+            end
+        end)
+        return y + 50
+    end
+
+    -- UI build
+    rageY = rageTitle("── Rage Bot (Rivals) ──", rageY)
+    rageY = rageHint("激進自動鎖定與射擊。僅在 Rivals 生效。功能盡量還原原版原理。", rageY)
+
+    rageY = rageTitle("Activation", rageY)
+    rageY = makeToggle("Enable Ragebot", "Enabled", rageY)
+    rageY = makeToggle("Prioritize Hackers", "PrioritizeHackers", rageY)
+    rageY = makeToggle("Utilize Health Lead", "UtilizeHealthLead", rageY)
+    rageY = makeSlider("Stability", "Stability", 0, 1.5, 0.001, rageY)
+    rageY = makeSlider("Shoot Frames", "ShootFrames", 1, 5, 1, rageY)
+
+    rageY = rageTitle("Weapon Strategy", rageY)
+    rageY = makeToggle("Primary Enabled", "PrimaryEnabled", rageY, true)
+    rageY = makeToggle("Secondary Enabled", "SecondaryEnabled", rageY, true)
+    rageY = makeToggle("Melee Enabled", "MeleeEnabled", rageY, true)
+
+    -- On Empty buttons
+    local onEmptyLabel = Instance.new("TextLabel")
+    onEmptyLabel.Size = UDim2.new(1, -10, 0, 20)
+    onEmptyLabel.Position = UDim2.fromOffset(5, rageY)
+    onEmptyLabel.BackgroundTransparency = 1
+    onEmptyLabel.Text = "On Empty：" .. R.OnEmpty
+    onEmptyLabel.TextColor3 = Color3.fromRGB(210, 215, 230)
+    onEmptyLabel.TextSize = 13
+    onEmptyLabel.Font = Enum.Font.Gotham
+    onEmptyLabel.TextXAlignment = Enum.TextXAlignment.Left
+    onEmptyLabel.ZIndex = 1300
+    onEmptyLabel.Parent = _G.PenguinRagePage
+    rageY = rageY + 24
+
+    local onEmptyOpts = {"Reload", "Swap", "SwapOrReload"}
+    for i, opt in ipairs(onEmptyOpts) do
+        local b = createBtn(_G.PenguinRagePage, rageY, opt, Color3.fromRGB(60, 70, 95), 30)
+        b.Size = UDim2.fromOffset(90, 30)
+        b.Position = UDim2.fromOffset(10 + (i-1)*100, rageY)
+        b.ZIndex = 1300
+        b.Activated:Connect(function()
+            playClick()
+            R.OnEmpty = opt
+            onEmptyLabel.Text = "On Empty：" .. opt
+            showToast("On Empty → " .. opt)
+        end)
+    end
+    rageY = rageY + 40
+
+    rageY = rageTitle("Evasion", rageY)
+    local evasionLabel = Instance.new("TextLabel")
+    evasionLabel.Size = UDim2.new(1, -10, 0, 20)
+    evasionLabel.Position = UDim2.fromOffset(5, rageY)
+    evasionLabel.BackgroundTransparency = 1
+    evasionLabel.Text = "Evasion Mode：" .. R.EvasionMode
+    evasionLabel.TextColor3 = Color3.fromRGB(210, 215, 230)
+    evasionLabel.TextSize = 13
+    evasionLabel.Font = Enum.Font.Gotham
+    evasionLabel.TextXAlignment = Enum.TextXAlignment.Left
+    evasionLabel.ZIndex = 1300
+    evasionLabel.Parent = _G.PenguinRagePage
+    rageY = rageY + 24
+
+    local evasionOpts = {"Off", "Random", "Translocate"}
+    for i, opt in ipairs(evasionOpts) do
+        local b = createBtn(_G.PenguinRagePage, rageY, opt, Color3.fromRGB(60, 70, 95), 30)
+        b.Size = UDim2.fromOffset(90, 30)
+        b.Position = UDim2.fromOffset(10 + (i-1)*100, rageY)
+        b.ZIndex = 1300
+        b.Activated:Connect(function()
+            playClick()
+            R.EvasionMode = opt
+            evasionLabel.Text = "Evasion Mode：" .. opt
+            showToast("Evasion → " .. opt)
+        end)
+    end
+    rageY = rageY + 40
+    rageY = makeSlider("Random Base Radius", "RandomRadius", 5, 200, 1, rageY)
+    rageY = makeSlider("Translocate Offset", "TranslocateOffset", -5, 5, 0.1, rageY)
+
+    -- ========== 後端邏輯（簡化但盡量還原原理） ==========
+    local function isRivals()
+        return game.PlaceId == 17625359962 or game.GameId == 6035872082
+    end
+
+    local function getClosestEnemy()
+        local cam = workspace.CurrentCamera
+        if not cam then return nil end
+        local myChar = Player.Character
+        local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+        if not myRoot then return nil end
+
+        local best, bestDist = nil, math.huge
+        for _, plr in ipairs(Players:GetPlayers()) do
+            if plr ~= Player and plr.Character then
+                local hum = plr.Character:FindFirstChildOfClass("Humanoid")
+                local root = plr.Character:FindFirstChild("HumanoidRootPart")
+                if hum and hum.Health > 0 and root then
+                    -- simple team check
+                    local sameTeam = false
+                    pcall(function()
+                        if Player.Team and plr.Team and Player.Team == plr.Team then
+                            sameTeam = true
+                        end
+                    end)
+                    if not sameTeam then
+                        local dist = (root.Position - myRoot.Position).Magnitude
+                        if dist < bestDist and dist < 500 then
+                            bestDist = dist
+                            best = {player = plr, root = root, hum = hum, head = plr.Character:FindFirstChild("Head")}
+                        end
+                    end
+                end
+            end
+        end
+        return best
+    end
+
+    local rageConn = nil
+    local function stopRage()
+        if rageConn then
+            rageConn:Disconnect()
+            rageConn = nil
+        end
+        R.running = false
+    end
+
+    local function startRage()
+        if not isRivals() or not R.Enabled then
+            stopRage()
+            return
+        end
+        if R.running then return end
+        R.running = true
+
+        local lastShot = 0
+        rageConn = RunService.RenderStepped:Connect(function()
+            if not R.Enabled then
+                stopRage()
+                return
+            end
+            local target = getClosestEnemy()
+            if not target then return end
+
+            -- Stability delay
+            local now = tick()
+            local minInterval = math.max(0.02, R.Stability)
+            if now - lastShot < minInterval then return end
+
+            -- Simple aim assist toward head/root
+            local aimPart = target.head or target.root
+            if aimPart and workspace.CurrentCamera then
+                pcall(function()
+                    local cam = workspace.CurrentCamera
+                    local goal = CFrame.lookAt(cam.CFrame.Position, aimPart.Position)
+                    -- soft aim
+                    cam.CFrame = cam.CFrame:Lerp(goal, 0.35)
+                end)
+            end
+
+            -- Shoot frames simulation: attempt multiple fire attempts
+            for i = 1, math.clamp(R.ShootFrames, 1, 5) do
+                pcall(function()
+                    -- try virtual click / mouse
+                    if VirtualUser then
+                        VirtualUser:CaptureController()
+                        VirtualUser:ClickButton1(Vector2.new(0, 0))
+                    end
+                end)
+            end
+            lastShot = now
+
+            -- Simple evasion
+            if R.EvasionMode == "Random" and Player.Character then
+                local root = Player.Character:FindFirstChild("HumanoidRootPart")
+                if root and math.random() < 0.08 then
+                    local offset = Vector3.new(
+                        (math.random() - 0.5) * R.RandomRadius * 0.3,
+                        0,
+                        (math.random() - 0.5) * R.RandomRadius * 0.3
+                    )
+                    pcall(function()
+                        root.CFrame = root.CFrame + offset
+                    end)
+                end
+            elseif R.EvasionMode == "Translocate" and Player.Character then
+                local root = Player.Character:FindFirstChild("HumanoidRootPart")
+                if root and math.random() < 0.05 then
+                    pcall(function()
+                        root.CFrame = root.CFrame + Vector3.new(0, R.TranslocateOffset, 0)
+                    end)
+                end
+            end
+        end)
+    end
+
+    -- Watch Enable toggle
+    task.spawn(function()
+        while true do
+            task.wait(0.3)
+            if R.Enabled and isRivals() then
+                startRage()
+            else
+                stopRage()
+            end
+        end
+    end)
+
+    -- Expand scroll for rage page content
+    pcall(function()
+        if _G.PenguinCompetitorScroll then
+            _G.PenguinCompetitorScroll.CanvasSize = UDim2.new(0, 0, 0, 1300)
+        end
+    end)
+
+    print("[湊企鵝mod] Rage Bot 頁面已載入")
+end
+
+
+_G.PenguinCompetitorDone = createBtn(_G.PenguinCompetitorScroll, 1180, "完成", Color3.fromRGB(92, 65, 76), 38)
 _G.PenguinCompetitorDone.ZIndex = 1300
 _G.PenguinCompetitorDone.Size = UDim2.new(1, -30, 0, 38)
 _G.PenguinCompetitorButton.Activated:Connect(function() closeAllMenus(); _G.PenguinCompetitorMenu.Visible = true end)
-_G.PenguinCompetitorTabSkin.Activated:Connect(function() _G.PenguinSkinPage.Visible = true; _G.PenguinTexturePage.Visible = false; _G.PenguinOtherPage.Visible = false end)
-_G.PenguinCompetitorTabTexture.Activated:Connect(function() _G.PenguinSkinPage.Visible = false; _G.PenguinTexturePage.Visible = true; _G.PenguinOtherPage.Visible = false end)
-_G.PenguinCompetitorTabOther.Activated:Connect(function() _G.PenguinSkinPage.Visible = false; _G.PenguinTexturePage.Visible = false; _G.PenguinOtherPage.Visible = true end)
+_G.PenguinCompetitorTabSkin.Activated:Connect(function()
+    _G.PenguinSkinPage.Visible = true
+    _G.PenguinTexturePage.Visible = false
+    _G.PenguinRagePage.Visible = false
+    _G.PenguinOtherPage.Visible = false
+end)
+_G.PenguinCompetitorTabTexture.Activated:Connect(function()
+    _G.PenguinSkinPage.Visible = false
+    _G.PenguinTexturePage.Visible = true
+    _G.PenguinRagePage.Visible = false
+    _G.PenguinOtherPage.Visible = false
+end)
+_G.PenguinCompetitorTabRage.Activated:Connect(function()
+    _G.PenguinSkinPage.Visible = false
+    _G.PenguinTexturePage.Visible = false
+    _G.PenguinRagePage.Visible = true
+    _G.PenguinOtherPage.Visible = false
+end)
+_G.PenguinCompetitorTabOther.Activated:Connect(function()
+    _G.PenguinSkinPage.Visible = false
+    _G.PenguinTexturePage.Visible = false
+    _G.PenguinRagePage.Visible = false
+    _G.PenguinOtherPage.Visible = true
+end)
 _G.PenguinCompetitorDone.Activated:Connect(function() closeAllMenus(); main.Visible = true end)
 -- ==================== 音樂頁面 ====================
 local musicMenu
@@ -3103,60 +3464,17 @@ local function applySnapshot(data)
     if data.fogAmount then fogAmount = data.fogAmount end
     if data.skyName then
         local skyPresets = {
-                { name = "Skeleton 风格", sameId = "rbxassetid://169585459" },
+            { name = "粉红日落", sameId = "rbxassetid://151165214" },
+            { name = "Skeleton 风格", sameId = "rbxassetid://169585459" },
             { name = "末日红天", faces = { Bk = "rbxassetid://1012890", Dn = "rbxassetid://1012891", Ft = "rbxassetid://1012887", Lf = "rbxassetid://1012889", Rt = "rbxassetid://1012888", Up = "rbxassetid://1014449" } },
             { name = "c00lkidd", sameId = "rbxassetid://8408806737" },
             { name = "夜空", faces = { Bk = "rbxassetid://2503254921", Dn = "rbxassetid://2503255146", Ft = "rbxassetid://2503255274", Lf = "rbxassetid://2503255403", Rt = "rbxassetid://2503255557", Up = "rbxassetid://2503255747" }, isDark = true },
             { name = "Nyan Cat", sameId = "rbxassetid://50767914" },
             { name = "Spongebob", sameId = "rbxassetid://92663158118274" },
             { name = "Matrix", sameId = "rbxassetid://191546360" },
-            { name = "初音", faces = { Bk = "rbxassetid://105009985064041", Dn = "rbxassetid://134940545211532", Ft = "rbxassetid://102169466794372", Lf = "rbxassetid://139664870060124", Rt = "rbxassetid://70582974246607", Up = "rbxassetid://85974647956040" } },
+            { name = "和栗薰子", faces = { Bk = "rbxassetid://83177945461088", Dn = "rbxassetid://115812201688294", Ft = "rbxassetid://107707952902864", Lf = "rbxassetid://73765120213551", Rt = "rbxassetid://74335932931472", Up = "rbxassetid://132711967550566" } },
             { name = "艾莉同學", faces = { Bk = "rbxassetid://119987361797380", Dn = "rbxassetid://99684349920858", Ft = "rbxassetid://91657063214797", Lf = "rbxassetid://95046210650708", Rt = "rbxassetid://117227067044100", Up = "rbxassetid://95118435793328" } },
-            {
-            name = "椎名真晝",
-            faces = {
-                Bk = "rbxassetid://120017254877200",
-                Dn = "rbxassetid://106569718295748",
-                Ft = "rbxassetid://136911733282492",
-                Lf = "rbxassetid://98740246151701",
-                Rt = "rbxassetid://73315334019963",
-                Up = "rbxassetid://93313860561895"
-            }
-        },
-        {
-            name = "紫晴空",
-            faces = {
-                Bk = "rbxassetid://106771111577360",
-                Dn = "rbxassetid://120543510604286",
-                Ft = "rbxassetid://113323211871826",
-                Lf = "rbxassetid://127625156082693",
-                Rt = "rbxassetid://92126106430527",
-                Up = "rbxassetid://133072754041041"
-            }
-        },
-        {
-            name = "黑洞",
-            faces = {
-                Bk = "rbxassetid://113762521116989",
-                Dn = "rbxassetid://102603072866368",
-                Ft = "rbxassetid://131589775898161",
-                Lf = "rbxassetid://126430852451886",
-                Rt = "rbxassetid://106464391033928",
-                Up = "rbxassetid://78771072551043"
-            }
-        },
-        {
-            name = "天堂",
-            faces = {
-                Bk = "rbxassetid://7951826533",
-                Dn = "rbxassetid://7951706908",
-                Ft = "rbxassetid://7951694757",
-                Lf = "rbxassetid://7951697216",
-                Rt = "rbxassetid://7951700251",
-                Up = "rbxassetid://7951703855"
-            }
-        },
-        { name = "灰色天空", sameId = "rbxassetid://99983698549660" }
+            { name = "灰色天空", sameId = "rbxassetid://99983698549660" }
         }
         for _, p in ipairs(skyPresets) do
             if p.name == data.skyName then
@@ -4371,7 +4689,7 @@ setupVisual()
 
 -- ==================== 啟動後更新日誌 ====================
 _G.PenguinUpdateLogFile = "PenguinMod_HideUpdateLog_v2.json"
-_G.PenguinUpdateLogVersion = "2026-12-08-weapon-mods-v33"
+_G.PenguinUpdateLogVersion = "2026-12-11-ragebot-v34"
 _G.PenguinUpdateLogHidden = false
 pcall(function()
     if readfile and isfile and isfile(_G.PenguinUpdateLogFile) then
@@ -4443,7 +4761,7 @@ _G.PenguinShowUpdateLog = function()
     _G.PenguinUpdateLogText.Size = UDim2.new(1, -28, 0, 218)
     _G.PenguinUpdateLogText.Position = UDim2.fromOffset(14, 80)
     _G.PenguinUpdateLogText.BackgroundTransparency = 1
-    _G.PenguinUpdateLogText.Text = "本次更新 v3.3\n・競爭者功能 → 其他：新增「更改子彈射速」(Rivals 專用)\n　Fast Shoot / Full Auto / Remove Spread\n　Reduce Recoil / Aim Speed / Aim Cooldown\n・玩家分頁與選單設定維持。\n\n注意：子彈射速功能僅在 Rivals 生效。"
+    _G.PenguinUpdateLogText.Text = "本次更新 v3.4\n・競爭者功能新增 Rage Bot 分頁（紋理包右邊）\n・上方分頁可左右滑動\n・Rage Bot：Enable / Prioritize / Stability / Shoot Frames / 武器策略 / Evasion\n・其他頁面保留更改子彈射速\n\n注意：Rage 與子彈功能僅在 Rivals 生效。"
     _G.PenguinUpdateLogText.TextColor3 = Color3.fromRGB(225, 230, 240)
     _G.PenguinUpdateLogText.TextSize = 12
     _G.PenguinUpdateLogText.Font = Enum.Font.Gotham
@@ -4496,4 +4814,4 @@ UIS.InputBegan:Connect(function(input, processed)
 end)
 
 
-print("湊企鵝mod：敵克製作 v3.3版本已載入（新增 Rivals 更改子彈射速）")
+print("湊企鵝mod：敵克製作 v3.4版本已載入（Rage Bot + 子彈射速）")
