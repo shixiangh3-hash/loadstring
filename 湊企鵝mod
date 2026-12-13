@@ -2184,7 +2184,7 @@ _G.PenguinTexturePage.ZIndex = 1200
 _G.PenguinTexturePage.Visible = false
 _G.PenguinTexturePage.Parent = _G.PenguinCompetitorScroll
 _G.PenguinOtherPage = Instance.new("Frame")
-_G.PenguinOtherPage.Size = UDim2.new(1, -30, 0, 720)
+_G.PenguinOtherPage.Size = UDim2.new(1, -30, 0, 760)
 _G.PenguinOtherPage.Position = UDim2.fromOffset(15, 100)
 _G.PenguinOtherPage.BackgroundTransparency = 1
 _G.PenguinOtherPage.Active = false
@@ -2504,6 +2504,110 @@ _G.PenguinFakeDeviceVrButton.Activated:Connect(function() _G.PenguinFakeDeviceSe
 _G.PenguinFakeDevicePageButton.Activated:Connect(function() closeAllMenus(); _G.PenguinFakeDeviceMenu.Visible = true end)
 _G.PenguinFakeDeviceDone.Activated:Connect(function() closeAllMenus(); _G.PenguinCompetitorMenu.Visible = true end)
 
+-- ==================== 簡易 Rage Bot (Rivals) ====================
+do
+    _G.PenguinSimpleRage = {
+        Enabled = false,
+        conn = nil,
+        lastShot = 0,
+    }
+
+    local function isRivals()
+        return game.PlaceId == 17625359962 or game.GameId == 6035872082
+    end
+
+    local function getClosestEnemy()
+        local cam = workspace.CurrentCamera
+        local myChar = Player.Character
+        local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+        if not cam or not myRoot then return nil end
+        local best, bestDist = nil, 400
+        for _, plr in ipairs(Players:GetPlayers()) do
+            if plr ~= Player and plr.Character then
+                local hum = plr.Character:FindFirstChildOfClass("Humanoid")
+                local root = plr.Character:FindFirstChild("HumanoidRootPart")
+                local head = plr.Character:FindFirstChild("Head")
+                if hum and hum.Health > 0 and root then
+                    local sameTeam = false
+                    pcall(function()
+                        if Player.Team and plr.Team and Player.Team == plr.Team then
+                            sameTeam = true
+                        end
+                    end)
+                    if not sameTeam then
+                        local dist = (root.Position - myRoot.Position).Magnitude
+                        if dist < bestDist then
+                            bestDist = dist
+                            best = head or root
+                        end
+                    end
+                end
+            end
+        end
+        return best
+    end
+
+    local function stopRage()
+        if _G.PenguinSimpleRage.conn then
+            _G.PenguinSimpleRage.conn:Disconnect()
+            _G.PenguinSimpleRage.conn = nil
+        end
+    end
+
+    local function startRage()
+        stopRage()
+        if not isRivals() then
+            showToast("簡易 Rage Bot 僅在 Rivals 生效")
+            return
+        end
+        _G.PenguinSimpleRage.conn = RunService.RenderStepped:Connect(function()
+            if not _G.PenguinSimpleRage.Enabled then
+                stopRage()
+                return
+            end
+            local target = getClosestEnemy()
+            local cam = workspace.CurrentCamera
+            if not target or not cam then return end
+            -- 對準目標（類似 Rage 激進鎖定）
+            pcall(function()
+                local goal = CFrame.lookAt(cam.CFrame.Position, target.Position)
+                cam.CFrame = cam.CFrame:Lerp(goal, 0.55)
+            end)
+            -- 持續射擊
+            local now = tick()
+            if now - (_G.PenguinSimpleRage.lastShot or 0) >= 0.05 then
+                _G.PenguinSimpleRage.lastShot = now
+                pcall(function()
+                    if VirtualUser then
+                        VirtualUser:CaptureController()
+                        VirtualUser:ClickButton1(Vector2.new())
+                    end
+                end)
+            end
+        end)
+    end
+
+    -- 放在「裝置偽造」(y=290) 下方、「更改子彈射速」上方，不重疊
+    local rageBtn = createBtn(_G.PenguinOtherPage, 340, "簡易 Rage Bot：關閉", Color3.fromRGB(160, 60, 60), 36)
+    rageBtn.ZIndex = 1300
+    rageBtn.Activated:Connect(function()
+        playClick()
+        _G.PenguinSimpleRage.Enabled = not _G.PenguinSimpleRage.Enabled
+        if _G.PenguinSimpleRage.Enabled then
+            rageBtn.Text = "簡易 Rage Bot：已開啟"
+            rageBtn.BackgroundColor3 = Color3.fromRGB(55, 135, 90)
+            startRage()
+            showToast("簡易 Rage Bot 已開啟")
+        else
+            rageBtn.Text = "簡易 Rage Bot：關閉"
+            rageBtn.BackgroundColor3 = Color3.fromRGB(160, 60, 60)
+            stopRage()
+            showToast("簡易 Rage Bot 已關閉")
+        end
+    end)
+    print("[湊企鵝mod] 簡易 Rage Bot 已載入")
+end
+
 -- ==================== 更改子彈射速 (Rivals 專用) ====================
 do
     _G.PenguinWeaponMods = {
@@ -2728,7 +2832,7 @@ do
     -- UI
     local wmTitle = Instance.new("TextLabel")
     wmTitle.Size = UDim2.new(1, -10, 0, 28)
-    wmTitle.Position = UDim2.fromOffset(5, 350)
+    wmTitle.Position = UDim2.fromOffset(5, 390)
     wmTitle.BackgroundTransparency = 1
     wmTitle.Text = "── 更改子彈射速 (Rivals) ──"
     wmTitle.TextColor3 = Color3.fromRGB(230, 215, 145)
@@ -2738,33 +2842,33 @@ do
     wmTitle.Parent = _G.PenguinOtherPage
     addRGB(wmTitle, "TextColor3")
 
-    local FastShootBtn = createBtn(_G.PenguinOtherPage, 385, "Fast Shoot：關閉", Color3.fromRGB(70, 100, 120), 36)
+    local FastShootBtn = createBtn(_G.PenguinOtherPage, 425, "Fast Shoot：關閉", Color3.fromRGB(70, 100, 120), 36)
     FastShootBtn.ZIndex = 1300
     toggleButton(FastShootBtn, "FastShoot", "Fast Shoot：已開啟", "Fast Shoot：關閉")
 
-    local FullAutoBtn = createBtn(_G.PenguinOtherPage, 428, "Full Auto：關閉", Color3.fromRGB(70, 100, 120), 36)
+    local FullAutoBtn = createBtn(_G.PenguinOtherPage, 468, "Full Auto：關閉", Color3.fromRGB(70, 100, 120), 36)
     FullAutoBtn.ZIndex = 1300
     toggleButton(FullAutoBtn, "FullAuto", "Full Auto：已開啟", "Full Auto：關閉")
 
-    local RemoveSpreadBtn = createBtn(_G.PenguinOtherPage, 471, "Remove Spread：關閉", Color3.fromRGB(70, 100, 120), 36)
+    local RemoveSpreadBtn = createBtn(_G.PenguinOtherPage, 511, "Remove Spread：關閉", Color3.fromRGB(70, 100, 120), 36)
     RemoveSpreadBtn.ZIndex = 1300
     toggleButton(RemoveSpreadBtn, "RemoveSpread", "Remove Spread：已開啟", "Remove Spread：關閉")
 
-    local ReduceRecoilBtn = createBtn(_G.PenguinOtherPage, 514, "Reduce Recoil：關閉", Color3.fromRGB(70, 100, 120), 36)
+    local ReduceRecoilBtn = createBtn(_G.PenguinOtherPage, 554, "Reduce Recoil：關閉", Color3.fromRGB(70, 100, 120), 36)
     ReduceRecoilBtn.ZIndex = 1300
     toggleButton(ReduceRecoilBtn, "ReduceRecoil", "Reduce Recoil：已開啟", "Reduce Recoil：關閉")
 
-    local AimSpeedBtn = createBtn(_G.PenguinOtherPage, 557, "Aim Speed Override：關閉", Color3.fromRGB(70, 100, 120), 36)
+    local AimSpeedBtn = createBtn(_G.PenguinOtherPage, 597, "Aim Speed Override：關閉", Color3.fromRGB(70, 100, 120), 36)
     AimSpeedBtn.ZIndex = 1300
     toggleButton(AimSpeedBtn, "AimSpeed", "Aim Speed Override：已開啟", "Aim Speed Override：關閉")
 
-    local AimCooldownBtn = createBtn(_G.PenguinOtherPage, 600, "Aim Cooldown Override：關閉", Color3.fromRGB(70, 100, 120), 36)
+    local AimCooldownBtn = createBtn(_G.PenguinOtherPage, 640, "Aim Cooldown Override：關閉", Color3.fromRGB(70, 100, 120), 36)
     AimCooldownBtn.ZIndex = 1300
     toggleButton(AimCooldownBtn, "AimCooldown", "Aim Cooldown Override：已開啟", "Aim Cooldown Override：關閉")
 
     local wmHint = Instance.new("TextLabel")
     wmHint.Size = UDim2.new(1, -10, 0, 50)
-    wmHint.Position = UDim2.fromOffset(5, 645)
+    wmHint.Position = UDim2.fromOffset(5, 685)
     wmHint.BackgroundTransparency = 1
     wmHint.Text = "僅在 Rivals 生效。Fast Shoot 會大幅提升射速並移除後座力/散彈。\n建議搭配使用。"
     wmHint.TextColor3 = Color3.fromRGB(170, 180, 200)
@@ -2775,11 +2879,11 @@ do
     wmHint.ZIndex = 1300
     wmHint.Parent = _G.PenguinOtherPage
 
-    _G.PenguinOtherPage.Size = UDim2.new(1, -30, 0, 720)
+    _G.PenguinOtherPage.Size = UDim2.new(1, -30, 0, 760)
     pcall(function()
         local scroll = _G.PenguinCompetitorScroll
         if scroll then
-            scroll.CanvasSize = UDim2.new(0, 0, 0, 1100)
+            scroll.CanvasSize = UDim2.new(0, 0, 0, 1180)
         end
     end)
 
@@ -2787,7 +2891,7 @@ do
 end
 
 
-_G.PenguinCompetitorDone = createBtn(_G.PenguinCompetitorScroll, 1020, "完成", Color3.fromRGB(92, 65, 76), 38)
+_G.PenguinCompetitorDone = createBtn(_G.PenguinCompetitorScroll, 1100, "完成", Color3.fromRGB(92, 65, 76), 38)
 _G.PenguinCompetitorDone.ZIndex = 1300
 _G.PenguinCompetitorDone.Size = UDim2.new(1, -30, 0, 38)
 _G.PenguinCompetitorButton.Activated:Connect(function() closeAllMenus(); _G.PenguinCompetitorMenu.Visible = true end)
