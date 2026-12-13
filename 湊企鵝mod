@@ -2505,46 +2505,113 @@ _G.PenguinFakeDevicePageButton.Activated:Connect(function() closeAllMenus(); _G.
 _G.PenguinFakeDeviceDone.Activated:Connect(function() closeAllMenus(); _G.PenguinCompetitorMenu.Visible = true end)
 
 -- ==================== 簡易 Rage Bot (Rivals) ====================
+-- 對應 kiciahooker「Enable Ragebot」核心：不靠轉鏡頭點滑鼠，
+-- 而是對敵人 hitbox 組射擊封包，呼叫遊戲自己的 UseItem (StartShooting)。
 do
     _G.PenguinSimpleRage = {
         Enabled = false,
         conn = nil,
         lastShot = 0,
+        Encode = nil,
+        EnumLib = nil,
     }
 
     local function isRivals()
         return game.PlaceId == 17625359962 or game.GameId == 6035872082
     end
 
-    local function getClosestEnemy()
-        local cam = workspace.CurrentCamera
+    local function ensureLibs()
+        local R = _G.PenguinSimpleRage
+        if R.Encode and R.EnumLib then return true end
+        local ok = pcall(function()
+            local rs = game:GetService("ReplicatedStorage")
+            local modules = rs:WaitForChild("Modules", 5)
+            R.Encode = require(modules:WaitForChild("Utility", 5))
+            R.EnumLib = require(modules:WaitForChild("EnumLibrary", 5))
+        end)
+        return ok and R.Encode ~= nil and R.EnumLib ~= nil
+    end
+
+    local function getEquippedItem()
+        local item = nil
+        pcall(function()
+            local fc = require(Player.PlayerScripts.Controllers.FighterController)
+            local fighter = fc:GetFighter(Player) or (fc.GetLocalFighter and fc:GetLocalFighter())
+            if fighter then
+                item = fighter.EquippedItem
+            end
+        end)
+        return item
+    end
+
+    local function getClosestTarget()
         local myChar = Player.Character
         local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
-        if not cam or not myRoot then return nil end
-        local best, bestDist = nil, 400
+        if not myRoot then return nil, nil, nil end
+        local bestPart, bestRoot, bestDist = nil, nil, 500
         for _, plr in ipairs(Players:GetPlayers()) do
             if plr ~= Player and plr.Character then
                 local hum = plr.Character:FindFirstChildOfClass("Humanoid")
                 local root = plr.Character:FindFirstChild("HumanoidRootPart")
-                local head = plr.Character:FindFirstChild("Head")
                 if hum and hum.Health > 0 and root then
                     local sameTeam = false
                     pcall(function()
-                        if Player.Team and plr.Team and Player.Team == plr.Team then
-                            sameTeam = true
-                        end
+                        if Player.Team and plr.Team and Player.Team == plr.Team then sameTeam = true end
                     end)
                     if not sameTeam then
                         local dist = (root.Position - myRoot.Position).Magnitude
                         if dist < bestDist then
+                            -- 優先頭部 / HitboxHead（跟 KH Rage 瞄準部位一致）
+                            local part = plr.Character:FindFirstChild("HitboxHead")
+                                or plr.Character:FindFirstChild("Head")
+                                or root
                             bestDist = dist
-                            best = head or root
+                            bestPart = part
+                            bestRoot = root
                         end
                     end
                 end
             end
         end
-        return best
+        return bestPart, bestRoot, myRoot
+    end
+
+    local function fireAt(part, myRoot)
+        local R = _G.PenguinSimpleRage
+        if not ensureLibs() then return false end
+        local item = getEquippedItem()
+        if not item then return false end
+        local objId = nil
+        pcall(function()
+            objId = item.Get and item:Get("ObjectID") or item.ObjectID
+        end)
+        if not objId then return false end
+
+        local shootPos = myRoot.Position
+        local targetPos = part.Position
+        local aim = CFrame.new(shootPos, targetPos)
+        local hitCF = CFrame.new(0.43, 0.25, 0.42)
+
+        local shot = {
+            [utf8.char(0)] = R.Encode:EncodeCFrame(aim),
+            [utf8.char(1)] = R.Encode:EncodeCFrame(aim),
+            [utf8.char(2)] = part,
+            [utf8.char(3)] = R.Encode:EncodeCFrame(hitCF),
+        }
+
+        local ok = pcall(function()
+            local remote = game:GetService("ReplicatedStorage").Remotes.Replication.Fighter.UseItem
+            remote:FireServer(
+                objId,
+                R.EnumLib:ToEnum("StartShooting"),
+                {
+                    [utf8.char(1)] = shot,
+                    [utf8.char(2)] = true, -- aiming flag
+                },
+                nil
+            )
+        end)
+        return ok
     end
 
     local function stopRage()
@@ -2560,34 +2627,26 @@ do
             showToast("簡易 Rage Bot 僅在 Rivals 生效")
             return
         end
-        _G.PenguinSimpleRage.conn = RunService.RenderStepped:Connect(function()
+        if not ensureLibs() then
+            showToast("Rage Bot：找不到遊戲模組，稍後再試")
+            return
+        end
+        _G.PenguinSimpleRage.conn = RunService.Heartbeat:Connect(function()
             if not _G.PenguinSimpleRage.Enabled then
                 stopRage()
                 return
             end
-            local target = getClosestEnemy()
-            local cam = workspace.CurrentCamera
-            if not target or not cam then return end
-            -- 對準目標（類似 Rage 激進鎖定）
-            pcall(function()
-                local goal = CFrame.lookAt(cam.CFrame.Position, target.Position)
-                cam.CFrame = cam.CFrame:Lerp(goal, 0.55)
-            end)
-            -- 持續射擊
             local now = tick()
-            if now - (_G.PenguinSimpleRage.lastShot or 0) >= 0.05 then
+            -- 約 20 發/秒，接近 KH 預設射速節奏
+            if now - (_G.PenguinSimpleRage.lastShot or 0) < 0.05 then return end
+            local part, _, myRoot = getClosestTarget()
+            if not part or not myRoot then return end
+            if fireAt(part, myRoot) then
                 _G.PenguinSimpleRage.lastShot = now
-                pcall(function()
-                    if VirtualUser then
-                        VirtualUser:CaptureController()
-                        VirtualUser:ClickButton1(Vector2.new())
-                    end
-                end)
             end
         end)
     end
 
-    -- 放在「裝置偽造」(y=290) 下方、「更改子彈射速」上方，不重疊
     local rageBtn = createBtn(_G.PenguinOtherPage, 340, "簡易 Rage Bot：關閉", Color3.fromRGB(160, 60, 60), 36)
     rageBtn.ZIndex = 1300
     rageBtn.Activated:Connect(function()
@@ -2597,7 +2656,7 @@ do
             rageBtn.Text = "簡易 Rage Bot：已開啟"
             rageBtn.BackgroundColor3 = Color3.fromRGB(55, 135, 90)
             startRage()
-            showToast("簡易 Rage Bot 已開啟")
+            showToast("簡易 Rage Bot 已開啟（UseItem 射擊）")
         else
             rageBtn.Text = "簡易 Rage Bot：關閉"
             rageBtn.BackgroundColor3 = Color3.fromRGB(160, 60, 60)
@@ -2605,7 +2664,7 @@ do
             showToast("簡易 Rage Bot 已關閉")
         end
     end)
-    print("[湊企鵝mod] 簡易 Rage Bot 已載入")
+    print("[湊企鵝mod] 簡易 Rage Bot 已載入（UseItem/StartShooting）")
 end
 
 -- ==================== 更改子彈射速 (Rivals 專用) ====================
